@@ -89,16 +89,6 @@ strong { color: #fff; }
 }
 .hero-photo figcaption { margin-top: 18px; color: var(--muted); font-size: .85rem; text-align: right; }
 
-/* ---------- marquee ---------- */
-.marquee { overflow: hidden; border-block: 1px solid var(--line); background: rgba(140, 82, 255, 0.08); }
-.marquee-track { display: flex; width: max-content; animation: scroll 30s linear infinite; }
-.marquee span {
-    padding: 14px 28px; font: italic 800 1.1rem "Archivo", sans-serif; text-transform: uppercase;
-    white-space: nowrap; color: var(--accent-soft);
-}
-.marquee span::after { content: "✦"; margin-left: 56px; color: var(--accent); font-style: normal; }
-@keyframes scroll { to { transform: translateX(-50%); } }
-
 /* ---------- sections ---------- */
 .section { max-width: var(--max); margin: 0 auto; padding: 88px 24px 0; }
 .title {
@@ -179,7 +169,8 @@ strong { color: #fff; }
 .history li { color: var(--muted); }
 .history b { color: #fff; margin-right: 6px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
-.dot.gold { background: #f5c542; } .dot.silver { background: #cfd3dc; }
+.dot.gold { background: #f5c542; } .dot.silver { background: #cfd3dc; } .dot.bronze { background: #cd8a4f; }
+.dot.world { background: var(--accent-2); }
 .link-arrow { display: inline-block; margin-top: 16px; font-weight: 700; text-decoration: none; }
 
 /* benefits */
@@ -234,12 +225,11 @@ strong { color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .marquee-track { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
     .bar::before { transition: none; }
 }
 @media print {
-    .nav, .marquee, .contact-form, .cta-row { display: none; }
+    .nav, .contact-form, .cta-row { display: none; }
     .reveal { opacity: 1; transform: none; }
     .bar::before { width: calc(var(--v) * 1%); }
 }
