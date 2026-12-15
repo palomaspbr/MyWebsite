@@ -1,5 +1,6 @@
 // static/theme.js
 // Light/dark theme: follows the device setting; a sun/moon toggle overrides it (remembered in this browser).
+// The site favicon (/favicon-light.svg, /favicon-dark.svg) follows it too.
 // Load it in <head> (not deferred) so the saved theme applies before the page paints.
 //
 //   <script src="/static/theme.js"></script>
@@ -72,6 +73,19 @@
     darkQuery.addEventListener('change', function () {
         if (!root.getAttribute('data-theme')) notify();
     });
+
+    // Site favicon (the handwritten P) follows the site theme, including the toggle.
+    // /favicon.svg alone follows only the device setting; apps with their own icon are left alone.
+    if (KEY === 'theme') {
+        const syncFavicon = function (dark) {
+            document.querySelectorAll('link[rel="icon"][type="image/svg+xml"][href^="/favicon"]').forEach(function (link) {
+                link.href = dark ? '/favicon-dark.svg' : '/favicon-light.svg';
+            });
+        };
+        syncFavicon(isDark());
+        document.addEventListener('DOMContentLoaded', function () { syncFavicon(isDark()); });
+        listeners.push(syncFavicon);
+    }
 
     if (!AUTO_BUTTON) return;
 
