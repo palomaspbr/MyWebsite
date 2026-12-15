@@ -55,6 +55,18 @@ strong { color: #fff; }
 .nav-links { display: flex; gap: 24px; }
 .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem; }
 .nav-links a:hover, .nav-links a.active { color: #fff; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+
+/* PT / EN switch */
+.lang { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(140, 82, 255, 0.08); }
+.lang button {
+    padding: 0.3em 0.75em; border: 0; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--muted); font: 700 .8rem "Archivo", sans-serif; letter-spacing: .06em;
+    transition: background .15s, color .15s;
+}
+.lang button:hover { color: #fff; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.lang button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 
 /* ---------- hero ---------- */
 .hero {
@@ -223,13 +235,19 @@ strong { color: #fff; }
     .benefits, .history ul { grid-template-columns: 1fr; }
     .reels { grid-template-columns: 1fr 1fr; gap: 10px; }
 }
+@media (max-width: 430px) {
+    .nav { gap: 10px; }
+    .nav-brand { white-space: nowrap; }
+    .nav-brand span { display: none; }
+    .nav-right { gap: 8px; }
+}
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
     .bar::before { transition: none; }
 }
 @media print {
-    .nav, .contact-form, .cta-row { display: none; }
+    .nav, .lang, .contact-form, .cta-row { display: none; }
     .reveal { opacity: 1; transform: none; }
     .bar::before { width: calc(var(--v) * 1%); }
 }
