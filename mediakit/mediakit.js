@@ -31,7 +31,7 @@
         'about.photo2': 'Paloma in front of the Atomium, in Brussels, at the 2026 European Championship',
         'num.eyebrow': 'Audience and reach',
         'num.title': 'Reach far beyond followers',
-        'num.note': 'Instagram ' + IG + ' · last 30 days, up to Dec 14, 2026',
+        'num.note': 'Instagram ' + IG + ' · last 30 days, up to Dec 15, 2026',
         'num.views': 'views in 30 days',
         'num.reached': 'accounts reached',
         'num.ratio': 'more views than followers',
@@ -100,7 +100,7 @@
         'form.messagePh': 'Goal, timing, product...',
         'form.whatsapp': '<i class="fa-brands fa-whatsapp"></i> Send via WhatsApp',
         'form.email': '<i class="fa-regular fa-envelope"></i> Send by email',
-        'footer.data': '<a href="/">palomaliz.com.br</a> · <a href="/customprojects/parkour/">Parkour</a> · Instagram data from the last 30 days, up to Dec 14, 2026',
+        'footer.data': '<a href="/">palomaliz.com.br</a> · <a href="/customprojects/parkour/">Parkour</a> · Instagram data from the last 30 days, up to Dec 15, 2026',
     };
     // Message sent through WhatsApp / e-mail, in the visitor's language.
     const MSG = {
@@ -160,7 +160,7 @@
     const navLinks = [...document.querySelectorAll('.nav-links a')];
     window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 8), { passive: true });
 
-    // Count a number up from zero (78,6 mil in Portuguese, 78.6K in English).
+    // Count a number up from zero (80,6 mil in Portuguese, 80.6K in English).
     function formatCount(el, v) {
         const decimals = parseInt(el.dataset.decimals || '0', 10);
         const en = lang === 'en';
