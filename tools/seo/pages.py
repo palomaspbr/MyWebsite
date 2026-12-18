@@ -17,7 +17,7 @@ SITE = 'https://palomaliz.com.br'
 
 # Google Search Console "HTML tag" verification: paste only the content="..." value here, then run build.py.
 # It goes on the home page. Leave it there afterwards: Google re-checks it from time to time.
-GOOGLE_SITE_VERIFICATION = ''
+GOOGLE_SITE_VERIFICATION = 'ssgjNOJ1FwO0EmdgzxNzfjnJ1wAmamsLbL8DUHdiqLk'
 
 PAGES = [
     # ---------- portfolio ----------
