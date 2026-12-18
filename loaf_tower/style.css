@@ -237,7 +237,7 @@ canvas#game {
 #title .tag { margin-bottom: 1vh; }
 .mode-btn { display: flex; flex-direction: column; align-items: center; line-height: 1.05; width: min(74vw, 42vh); padding: 0.22em 0.6em; }
 .mode-btn .mode-sub { font-family: 'Patrick Hand', cursive; font-size: 0.52em; color: var(--muted); min-height: 1em; }
-.btn.mode-btn.big .mode-sub { color: var(--dark-text); opacity: 0.75; } /* on --btn-hi: dark on yellow, white on purple */
+.btn.mode-btn.big .mode-sub { color: var(--dark-text); } /* full opacity: white at 75% on purple was 3.4:1 */ /* on --btn-hi: dark on yellow, white on purple */
 .btn.mode-btn.big { font-size: min(4.6vh, 8vw); }
 .btn.mode-btn.yarn { background: var(--yarn-bg); font-size: min(4vh, 7vw); }
 .btn.mode-btn.merge { background: var(--merge-bg); font-size: min(4vh, 7vw); }

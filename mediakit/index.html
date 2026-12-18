@@ -60,13 +60,13 @@
         <h1 class="display">Paloma<br>Liz</h1>
         <p class="lead" data-i18n="hero.lead">Atleta da <strong>Seleção Brasileira</strong>, <strong>11ª no mundo</strong> no SPL5 Parkour World Championships e estudante de Engenharia Mecatrônica na Poli USP.</p>
         <ul class="badges">
-            <li data-i18n="hero.badge1"><i class="fa-solid fa-earth-americas"></i> 11ª no Mundo · Vancouver 2026</li>
-            <li data-i18n="hero.badge2"><i class="fa-solid fa-flag"></i> Seleção Brasileira</li>
-            <li data-i18n="hero.badge3"><i class="fa-solid fa-medal"></i> Vice-campeã Sul-Americana</li>
+            <li data-i18n="hero.badge1"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> 11ª no Mundo · Vancouver 2026</li>
+            <li data-i18n="hero.badge2"><i class="fa-solid fa-flag" aria-hidden="true"></i> Seleção Brasileira</li>
+            <li data-i18n="hero.badge3"><i class="fa-solid fa-medal" aria-hidden="true"></i> Vice-campeã Sul-Americana</li>
         </ul>
         <div class="cta-row">
             <a class="btn" href="#contato" data-i18n="hero.partner">Quero uma parceria</a>
-            <a class="btn btn-ghost" href="/static/files/media-kit-paloma-liz.pdf" download data-i18n="hero.pdf"><i class="fa-solid fa-file-arrow-down"></i> Baixar PDF</a>
+            <a class="btn btn-ghost" href="/static/files/media-kit-paloma-liz.pdf" download data-i18n="hero.pdf"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Baixar PDF</a>
         </div>
     </div>
     <figure class="hero-photo">
@@ -143,22 +143,22 @@
         <div class="reels">
             <a class="reel" href="https://www.instagram.com/reel/DcW7G5eRHXY/" target="_blank" rel="noopener">
                 <img src="/static/media/parkour/spl5-flip.webp" alt="" loading="lazy" width="1000" height="1000" decoding="async">
-                <span class="play"><i class="fa-solid fa-play"></i></span>
+                <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
                 <span class="reel-text" data-i18n="content.reel1"><b>Minha linha no Mundial</b>SPL5 · Vancouver 2026</span>
             </a>
             <a class="reel" href="https://www.instagram.com/reel/DgIzwSzBPGD/" target="_blank" rel="noopener">
                 <img src="/static/media/parkour/voltz2026-tuck.webp" alt="" loading="lazy" width="1000" height="667" decoding="async">
-                <span class="play"><i class="fa-solid fa-play"></i></span>
+                <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
                 <span class="reel-text" data-i18n="content.reel2"><b>Big Trick da final</b>Voltz Sul-Americano 2026 · Prata</span>
             </a>
             <a class="reel" href="https://www.instagram.com/reel/Dem-4PpvD6S/" target="_blank" rel="noopener">
                 <img src="/static/media/parkour/consugi2026-bars.webp" alt="" loading="lazy" width="1000" height="1000" decoding="async">
-                <span class="play"><i class="fa-solid fa-play"></i></span>
+                <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
                 <span class="reel-text" data-i18n="content.reel3"><b>Pela Seleção</b>CONSUGI Sul-Americano 2026</span>
             </a>
             <a class="reel" href="https://www.instagram.com/reel/DXxdKwARruJ/" target="_blank" rel="noopener">
                 <img src="/static/media/parkour/euro2026-atomium.webp" alt="" loading="lazy" width="750" height="1000" decoding="async">
-                <span class="play"><i class="fa-solid fa-play"></i></span>
+                <span class="play"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
                 <span class="reel-text" data-i18n="content.reel4"><b>Classificatória</b>SPL Europeu · Leuven 2026</span>
             </a>
         </div>
@@ -169,15 +169,15 @@
         <h2 class="title" data-i18n="journey.title">Temporada 2026</h2>
         <p class="note" data-i18n="journey.note">Sua marca presente em competições nacionais e internacionais.</p>
 
-        <div class="timeline" role="tablist" aria-label="Competições de 2026" data-i18n-aria-label="journey.tabs">
-            <button role="tab" aria-selected="false" data-event="euro" data-i18n="journey.euro"><span>Abr</span>Europeu</button>
-            <button role="tab" aria-selected="true" data-event="world" data-i18n="journey.world"><span>Ago</span>Mundial</button>
-            <button role="tab" aria-selected="false" data-event="cbg" data-i18n="journey.cbg"><span>Out</span>Brasileiro</button>
-            <button role="tab" aria-selected="false" data-event="consugi" data-i18n="journey.consugi"><span>Out</span>CONSUGI</button>
-            <button role="tab" aria-selected="false" data-event="voltz" data-i18n="journey.voltz"><span>Nov</span>Sul-Americano</button>
+        <div class="timeline" role="group" aria-controls="event-card" aria-label="Competições de 2026" data-i18n-aria-label="journey.tabs">
+            <button type="button" aria-pressed="false" data-event="euro" data-i18n="journey.euro"><span>Abr</span>Europeu</button>
+            <button type="button" aria-pressed="true" data-event="world" data-i18n="journey.world"><span>Ago</span>Mundial</button>
+            <button type="button" aria-pressed="false" data-event="cbg" data-i18n="journey.cbg"><span>Out</span>Brasileiro</button>
+            <button type="button" aria-pressed="false" data-event="consugi" data-i18n="journey.consugi"><span>Out</span>CONSUGI</button>
+            <button type="button" aria-pressed="false" data-event="voltz" data-i18n="journey.voltz"><span>Nov</span>Sul-Americano</button>
         </div>
 
-        <div class="event-card">
+        <div class="event-card" id="event-card" aria-live="polite">
             <img id="event-photo" src="/static/media/parkour/spl5-origins-1.webp" alt="Paloma em frente à Origins Parkour, em Vancouver" width="1000" height="1000" decoding="async" loading="lazy">
             <div>
                 <p class="event-place" id="event-place">Vancouver, Canadá · Agosto</p>
@@ -201,7 +201,7 @@
                 <li data-i18n="journey.h9"><span class="dot gold"></span><b>Out 2024</b><span>Campeã Paulista (Move4Life) · Freestyle</span></li>
                 <li data-i18n="journey.h10"><span class="dot gold"></span><b>Out 2022</b><span>Campeã do CWB Parkour Challenge · Skill</span></li>
             </ul>
-            <a class="link-arrow" href="/customprojects/parkour/" data-i18n="journey.all">Ver todas as competições <i class="fa-solid fa-arrow-right"></i></a>
+            <a class="link-arrow" href="/customprojects/parkour/" data-i18n="journey.all">Ver todas as competições <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
         </div>
     </section>
 
@@ -209,10 +209,10 @@
         <p class="eyebrow" data-i18n="why.eyebrow">Por que eu</p>
         <h2 class="title" data-i18n="why.title">O que sua marca recebe</h2>
         <div class="benefits">
-            <div class="benefit"><i class="fa-solid fa-clapperboard"></i><h3 data-i18n="why.b1">Conteúdo autêntico</h3><p data-i18n="why.b1t">Reels, stories e bastidores de treino e competição, com sua marca inserida de forma natural.</p></div>
-            <div class="benefit"><i class="fa-solid fa-trophy"></i><h3 data-i18n="why.b2">Presença competitiva</h3><p data-i18n="why.b2t">Sua marca em competições nacionais e internacionais com a Seleção Brasileira.</p></div>
-            <div class="benefit"><i class="fa-solid fa-person-running"></i><h3 data-i18n="why.b3">Produto em uso real</h3><p data-i18n="why.b3t">Teste e feedback técnico de uma atleta de alto rendimento, no treino e na competição.</p></div>
-            <div class="benefit"><i class="fa-solid fa-vr-cardboard"></i><h3 data-i18n="why.b4">Eventos e educação</h3><p data-i18n="why.b4t">Ativações e ações educativas que unem esporte e tecnologia.</p></div>
+            <div class="benefit"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i><h3 data-i18n="why.b1">Conteúdo autêntico</h3><p data-i18n="why.b1t">Reels, stories e bastidores de treino e competição, com sua marca inserida de forma natural.</p></div>
+            <div class="benefit"><i class="fa-solid fa-trophy" aria-hidden="true"></i><h3 data-i18n="why.b2">Presença competitiva</h3><p data-i18n="why.b2t">Sua marca em competições nacionais e internacionais com a Seleção Brasileira.</p></div>
+            <div class="benefit"><i class="fa-solid fa-person-running" aria-hidden="true"></i><h3 data-i18n="why.b3">Produto em uso real</h3><p data-i18n="why.b3t">Teste e feedback técnico de uma atleta de alto rendimento, no treino e na competição.</p></div>
+            <div class="benefit"><i class="fa-solid fa-vr-cardboard" aria-hidden="true"></i><h3 data-i18n="why.b4">Eventos e educação</h3><p data-i18n="why.b4t">Ativações e ações educativas que unem esporte e tecnologia.</p></div>
         </div>
     </section>
 
@@ -222,9 +222,9 @@
             <h2 class="title" data-i18n="contact.title">Vamos trabalhar juntos?</h2>
             <p data-i18n="contact.text">Conte um pouco sobre a sua marca e eu respondo com uma proposta.</p>
             <ul class="contact-list">
-                <li><a href="https://www.instagram.com/palomita_liz/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i> @palomita_liz</a></li>
-                <li><a href="mailto:paloma.liz@usp.br"><i class="fa-regular fa-envelope"></i> paloma.liz@usp.br</a></li>
-                <li><a href="https://wa.me/5511992268353" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> +55 (11) 99226-8353</a></li>
+                <li><a href="https://www.instagram.com/palomita_liz/" target="_blank" rel="noopener"><i class="fa-brands fa-instagram" aria-hidden="true"></i> @palomita_liz</a></li>
+                <li><a href="mailto:paloma.liz@usp.br"><i class="fa-regular fa-envelope" aria-hidden="true"></i> paloma.liz@usp.br</a></li>
+                <li><a href="https://wa.me/5511992268353" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> +55 (11) 99226-8353</a></li>
             </ul>
         </div>
         <form class="contact-form" id="contact-form">
@@ -232,8 +232,8 @@
             <label><span data-i18n="form.name">Seu nome</span><input name="name" placeholder="Como posso te chamar?" data-i18n-placeholder="form.namePh"></label>
             <label><span data-i18n="form.message">Mensagem</span><textarea name="message" rows="3" placeholder="Objetivo, período, produto..." data-i18n-placeholder="form.messagePh"></textarea></label>
             <div class="cta-row">
-                <button class="btn" type="submit" data-via="whatsapp" data-i18n="form.whatsapp"><i class="fa-brands fa-whatsapp"></i> Enviar pelo WhatsApp</button>
-                <button class="btn btn-ghost" type="submit" data-via="email" data-i18n="form.email"><i class="fa-regular fa-envelope"></i> Enviar por e-mail</button>
+                <button class="btn" type="submit" data-via="whatsapp" data-i18n="form.whatsapp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Enviar pelo WhatsApp</button>
+                <button class="btn btn-ghost" type="submit" data-via="email" data-i18n="form.email"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Enviar por e-mail</button>
             </div>
         </form>
     </section>

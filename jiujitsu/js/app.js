@@ -191,7 +191,7 @@
       .filter((p) => !q || p.name.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     list.innerHTML = people.length
-      ? people.map((p) => `<button type="button" class="who-btn" data-id="${p.id}">${avatar(p, 'tiny')}<span>${esc(p.name)}</span>${beltSvg(p.belt)}</button>`).join('')
+      ? people.map((p) => `<button type="button" class="who-btn" data-id="${p.id}">${avatar(p, 'tiny')}<span>${esc(p.name)}</span>${beltSvg(p.belt)}<span class="belt-name">${beltName(p.belt)}</span></button>`).join('')
       : `<p class="muted">${q ? 'Nobody by that name yet. Sign up below!' : 'No one here yet. Be the first!'}</p>`;
   }
 
@@ -207,10 +207,12 @@
     board.innerHTML = rows.map((r, i) => {
       const p = r.player;
       const streak = r.streak >= 3 ? `<span class="streak">${r.streak} wins in a row!</span>` : '';
-      return `<li data-id="${p.id}" class="${p.id === meId() ? 'me' : ''} ${animate ? 'enter' : ''}" style="${animate ? `animation-delay:${Math.min(i, 12) * 35}ms` : ''}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${r.rank ? `rank ${r.rank}` : 'no rolls yet'}, ${r.points} points">` +
-        `<div class="rank">${r.rolls ? rankBadge(r.rank) : '<span class="muted" title="No rolls yet">–</span>'}</div>` +
-        `<div class="pl">${avatar(p)}<div class="pl-text"><span class="name">${esc(p.name)}</span><span class="meta">${beltSvg(p.belt)}<span>${r.wins}W ${r.draws}D ${r.losses}L</span>${streak}</span></div></div>` +
-        `<div class="pts"><b>${r.points}</b><span>pts</span></div></li>`;
+      const mine = p.id === meId();
+      return `<li data-id="${p.id}" class="${mine ? 'me' : ''} ${animate ? 'enter' : ''}" style="${animate ? `animation-delay:${Math.min(i, 12) * 35}ms` : ''}">` +
+        `<button type="button" class="row" aria-label="${esc(p.name)}${mine ? ' (you)' : ''}, ${beltName(p.belt)} belt, ${r.rank ? `rank ${r.rank}` : 'no rolls yet'}, ${r.points} points">` +
+        `<span class="rank">${r.rolls ? rankBadge(r.rank) : '<span class="muted" title="No rolls yet">–</span>'}</span>` +
+        `<span class="pl">${avatar(p)}<span class="pl-text"><span class="name">${esc(p.name)}</span><span class="meta">${beltSvg(p.belt)}<span>${beltName(p.belt)}</span><span>${r.wins}W ${r.draws}D ${r.losses}L</span>${mine ? '<span class="you">you</span>' : ''}${streak}</span></span></span>` +
+        `<span class="pts"><b>${r.points}</b><span>pts</span></span></button></li>`;
     }).join('');
   }
 
@@ -876,11 +878,6 @@
     $('#board').addEventListener('click', (e) => {
       const li = e.target.closest('li[data-id]');
       if (li) openProfile(Number(li.dataset.id));
-    });
-    $('#board').addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const li = e.target.closest('li[data-id]');
-      if (li) { e.preventDefault(); openProfile(Number(li.dataset.id)); }
     });
 
     $('#feed').addEventListener('click', async (e) => {

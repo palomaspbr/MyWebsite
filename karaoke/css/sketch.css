@@ -303,7 +303,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     border-radius: var(--wobble-2);
     outline: none;
 }
-.field:focus, .sketch-input:focus { background: var(--card-hi); box-shadow: 0 0 0 3px var(--hi); }
+.field:focus, .sketch-input:focus { background: var(--card-hi); box-shadow: 0 0 0 3px var(--hi), 0 0 0 5px var(--ink); }
+.field::placeholder, .sketch-input::placeholder { color: var(--ink-soft); opacity: 1; }
 select.field { cursor: pointer; }
 
 .chip {

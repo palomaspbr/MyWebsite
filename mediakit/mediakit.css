@@ -4,7 +4,7 @@
     --surface: #150e29;
     --surface-2: #1d1438;
     --line: rgba(167, 139, 250, 0.25);
-    --accent: #8c52ff;
+    --accent: #874cfc; /* white text on it: 4.7:1 (#8c52ff was 4.41) */
     --accent-2: #a78bfa;
     --accent-soft: #d6c2ff;
     --text: #f5f1ff;
@@ -135,7 +135,7 @@ strong { color: #fff; }
     transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
 }
 .visible .bar::before { width: calc(var(--v) * 1%); }
-.bar span, .bar b { position: relative; }
+.bar span, .bar b { position: relative; color: #fff; }
 .panel-foot { margin: 16px 0 0; color: var(--muted); font-size: .9rem; }
 .panel-peak p { color: var(--muted); margin: 0; }
 .peak { font: italic 900 3rem/1 "Archivo", sans-serif; color: #fff !important; margin-bottom: 12px !important; }
@@ -165,8 +165,8 @@ strong { color: #fff; }
     font: 700 1rem "Archivo", sans-serif; text-align: left; transition: all .2s;
 }
 .timeline button span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent-2); }
-.timeline button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.timeline button[aria-selected="true"] span { color: var(--accent-soft); }
+.timeline button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.timeline button[aria-pressed="true"] span { color: #fff; }
 .event-card { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 32px; align-items: center; margin-top: 16px; padding: 20px; }
 .event-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; transition: opacity .25s; }
 .event-card img.fading { opacity: 0; }
@@ -207,8 +207,9 @@ strong { color: #fff; }
 .contact-form label { display: grid; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--accent-2); text-transform: uppercase; letter-spacing: .08em; }
 .contact-form input, .contact-form select, .contact-form textarea {
     font: 400 1rem "Archivo", sans-serif; color: var(--text); background: rgba(11, 7, 22, 0.6);
-    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; text-transform: none; letter-spacing: 0;
+    border: 1px solid #7a66b8; border-radius: 12px; padding: 12px 14px; text-transform: none; letter-spacing: 0;
 }
+.contact-form ::placeholder { color: #9a8fc4; opacity: 1; }
 .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .contact-form .cta-row { margin-top: 4px; }
 .contact-form.flash { animation: flash 1s; }

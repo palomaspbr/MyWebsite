@@ -750,7 +750,7 @@ def run(pw):
         ana.reload()
         p = ana.page
         check_board(ana, model, "Ana after admin changes")
-        row = p.locator(f'#board li[data-id="{c}"]')
+        row = p.locator(f'#board li[data-id="{c}"] > button.row')
         row.focus()
         p.keyboard.press("Enter")
         expect(p.locator("#player-dlg")).to_have_attribute("open", "")
@@ -770,7 +770,7 @@ def run(pw):
         reached = False
         for _ in range(60):
             p.keyboard.press("Tab")
-            if p.evaluate("document.activeElement.matches('#board li[data-id]')"):
+            if p.evaluate("document.activeElement.matches('#board li[data-id] > button.row')"):
                 reached = True
                 break
         PROBLEMS.check(reached, "board rows not reachable with Tab")

@@ -16,11 +16,11 @@
         'nav.contact': 'Contact',
         'hero.kicker': 'Media Kit 2026 · Parkour Athlete',
         'hero.lead': 'Athlete on the <strong>Brazilian National Team</strong>, <strong>11th in the world</strong> at the SPL5 Parkour World Championships and a Mechatronics Engineering student at Poli USP (University of São Paulo).',
-        'hero.badge1': '<i class="fa-solid fa-earth-americas"></i> 11th in the World · Vancouver 2026',
-        'hero.badge2': '<i class="fa-solid fa-flag"></i> Brazilian National Team',
-        'hero.badge3': '<i class="fa-solid fa-medal"></i> South American Runner-up',
+        'hero.badge1': '<i class="fa-solid fa-earth-americas" aria-hidden="true"></i> 11th in the World · Vancouver 2026',
+        'hero.badge2': '<i class="fa-solid fa-flag" aria-hidden="true"></i> Brazilian National Team',
+        'hero.badge3': '<i class="fa-solid fa-medal" aria-hidden="true"></i> South American Runner-up',
         'hero.partner': 'Partner with me',
-        'hero.pdf': '<i class="fa-solid fa-file-arrow-down"></i> Download PDF (Portuguese)',
+        'hero.pdf': '<i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i> Download PDF (Portuguese)',
         'hero.photo': 'Paloma doing a flip next to the bars at SPL5, in Vancouver',
         'hero.caption': 'SPL5 World Championships · Vancouver, Canada',
         'about.eyebrow': 'About me',
@@ -78,7 +78,7 @@
         'journey.h8': '<span class="dot gold"></span><b>Oct 2025</b><span>São Paulo State champion (Move4Life) · Freestyle and Speed</span>',
         'journey.h9': '<span class="dot gold"></span><b>Oct 2024</b><span>São Paulo State champion (Move4Life) · Freestyle</span>',
         'journey.h10': '<span class="dot gold"></span><b>Oct 2022</b><span>CWB Parkour Challenge champion · Skill</span>',
-        'journey.all': 'See every competition <i class="fa-solid fa-arrow-right"></i>',
+        'journey.all': 'See every competition <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>',
         'why.eyebrow': 'Why me',
         'why.title': 'What your brand gets',
         'why.b1': 'Authentic content',
@@ -98,8 +98,8 @@
         'form.namePh': 'What should I call you?',
         'form.message': 'Message',
         'form.messagePh': 'Goal, timing, product...',
-        'form.whatsapp': '<i class="fa-brands fa-whatsapp"></i> Send via WhatsApp',
-        'form.email': '<i class="fa-regular fa-envelope"></i> Send by email',
+        'form.whatsapp': '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Send via WhatsApp',
+        'form.email': '<i class="fa-regular fa-envelope" aria-hidden="true"></i> Send by email',
         'footer.data': '<a href="/">palomaliz.com.br</a> · <a href="/customprojects/parkour/">Parkour</a> · Instagram data from the last 30 days, up to Dec 15, 2026',
     };
     // Message sent through WhatsApp / e-mail, in the visitor's language.
@@ -288,7 +288,7 @@
     };
     const photo = document.getElementById('event-photo');
     const tabs = [...document.querySelectorAll('.timeline button')];
-    let currentEvent = (tabs.find((b) => b.getAttribute('aria-selected') === 'true') || tabs[0]).dataset.event;
+    let currentEvent = (tabs.find((b) => b.getAttribute('aria-pressed') === 'true') || tabs[0]).dataset.event;
 
     function renderEvent(key) {
         const ev = EVENTS[key];
@@ -304,7 +304,7 @@
     function showEvent(key) {
         if (!EVENTS[key]) return;
         currentEvent = key;
-        tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.event === key)));
+        tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.event === key)));
         photo.classList.add('fading');
         setTimeout(() => {
             renderEvent(key);

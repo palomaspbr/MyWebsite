@@ -350,7 +350,8 @@ kbd {
     border-radius: var(--wobble-2);
     outline: none;
 }
-.field:focus { background: var(--card-hi); box-shadow: 0 0 0 3px var(--hi); }
+.field:focus { background: var(--card-hi); box-shadow: 0 0 0 3px var(--hi), 0 0 0 5px var(--ink); }
+.field::placeholder { color: var(--ink-soft); opacity: 1; }
 select.field {
     appearance: none;
     padding-right: 34px;

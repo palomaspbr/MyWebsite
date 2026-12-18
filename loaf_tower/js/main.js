@@ -577,6 +577,7 @@
     $('acc-name').placeholder = l.namePlaceholder;
     $('acc-cur').placeholder = l.currentPassPh;
     $('acc-pass').placeholder = m === 'login' || m === 'signup' ? l.passwordPh : l.newPassPh;
+    for (const id of ['acc-name', 'acc-cur', 'acc-pass']) $(id).setAttribute('aria-label', $(id).placeholder); // no visible label
     $('acc-name').setAttribute('autocomplete', 'username');
     $('acc-pass').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
     $('btn-acc-go').textContent = m === 'login' ? l.logIn : m === 'signup' ? l.signUp : l.saveName;

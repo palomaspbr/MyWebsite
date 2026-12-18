@@ -22,13 +22,13 @@
   --silver: #b8bcc4;
   --bronze: #c98a4b;
   --hi: #fff2a8;
-  --green: #2e8b57;
+  --green: #287d4e; /* 5:1 on white (#2e8b57 was 4.25) */
   --title: var(--ink);
   --field: #fff;              /* inputs, chips, list buttons */
   --soft-hi: #fff7cf;         /* row hover, pending card */
   --me-row: #fff2a8aa;
-  --danger-bg: var(--danger-bg);
-  --dash: var(--dash);
+  --danger-bg: #f7c6bf;
+  --dash: #d8cfc0;
   --shadow: #2b2520;          /* offset sketch shadow */
   --svg-ink: #2b2520;         /* outlines of the drawn belts, medals, knot */
   --backdrop: rgba(43, 37, 32, 0.35);
@@ -232,6 +232,7 @@ main { max-width: 760px; margin: 0 auto; padding: 10px 16px 30px 52px; }
 select.field { cursor: pointer; }
 :focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
 .field:focus-visible { outline: none; }
+.field::placeholder { color: var(--ink-soft); opacity: 1; }
 
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .lbl { font-size: 17px; color: var(--ink-soft); margin-top: 4px; }
@@ -254,6 +255,7 @@ select.field { cursor: pointer; }
 }
 .who-btn:hover { background: var(--hi); transform: rotate(-1.5deg); }
 .who-btn .belt { width: 40px; height: 11px; }
+.who-btn .belt-name { color: var(--ink-soft); font-size: 14px; }
 
 /* ---------- belts ---------- */
 .belt { display: inline-block; width: 64px; height: 17px; flex: none; vertical-align: middle; overflow: visible; }
@@ -278,15 +280,25 @@ select.field { cursor: pointer; }
 /* ---------- leaderboard ---------- */
 .board { list-style: none; margin: 0; padding: 0; }
 .board li {
+  border-bottom: 2px dashed var(--dash);
+  border-radius: 10px;
+}
+.board li > .row {
   display: grid;
   grid-template-columns: 44px 1fr auto;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 8px 6px;
-  border-bottom: 2px dashed var(--dash);
-  cursor: pointer;
+  border: 0;
   border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.pl .meta .you { padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 8px; color: var(--ink); font-size: 13px; line-height: 1.3; }
 .board li:last-child { border-bottom: none; }
 .board li:hover { background: var(--soft-hi); }
 .board li.me { background: var(--me-row); }
@@ -417,7 +429,7 @@ select.field { cursor: pointer; }
   .me-chip { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
   .knot { width: 52px; height: 42px; }
   .statgrid { grid-template-columns: repeat(2, 1fr); }
-  .board li { grid-template-columns: 36px 1fr auto; gap: 8px; }
+  .board li > .row { grid-template-columns: 36px 1fr auto; gap: 8px; }
   .rank svg { width: 36px; height: 36px; }
   .pl .name { font-size: 20px; }
   .vs-row { gap: 4px; }

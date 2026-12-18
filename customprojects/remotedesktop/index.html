@@ -54,7 +54,7 @@
         <p>I wanted something like AnyDesk to control my PC from my phone or laptop at home, but small enough to read and fully under my control. So I built one: a tiny Python program runs on the Windows PC, and you control it from <b>any browser</b> on your network, with nothing to install on the other device.</p>
 
         <p>
-            <a class="btn primary rd-download" id="rd-download" href="/static/files/remote-desktop-v1.0.1.zip" download><i class="fas fa-download"></i> Download v1.0.1 (.zip)</a><br>
+            <a class="btn primary rd-download" id="rd-download" href="/static/files/remote-desktop-v1.0.1.zip" download><i class="fas fa-download" aria-hidden="true"></i> Download v1.0.1 (.zip)</a><br>
             <span class="rd-small">Windows host · Python 3.10+ · MIT license · SHA-256: <span id="rd-sha">56677eb299eb73e86ed3951558c7cb6d40215721785608122de686fbd36e7d73</span></span>
         </p>
 
@@ -62,7 +62,7 @@
             <p><b>⚠ For personal use on your own network.</b> It is designed for your home network or a private VPN. Don't expose it to the internet with port forwarding (by default it refuses internet connections anyway).</p>
         </div>
 
-        <h3>Features</h3>
+        <h2>Features</h2>
         <ul>
             <li>Live screen in the browser: only the parts that changed are sent, and text turns sharp when the screen is still</li>
             <li>Full mouse and keyboard, any keyboard layout (accents and shortcuts work like a local keyboard)</li>
@@ -73,7 +73,7 @@
             <li>A red banner on the PC whenever someone is connected, with a Disconnect button</li>
         </ul>
 
-        <h3>Security</h3>
+        <h2>Security</h2>
         <table class="rd-table">
             <tr><td>Encrypted</td><td>Everything goes over HTTPS/WSS (a self-signed certificate is created on first run).</td></tr>
             <tr><td>Password</td><td>A random 12-character password is generated on first run and stored only as a salted hash.</td></tr>
@@ -83,19 +83,19 @@
             <tr><td>Web hardening</td><td>Strict Content-Security-Policy, anti-clickjacking, Origin checks, safe upload filenames.</td></tr>
         </table>
 
-        <h3>How to use</h3>
+        <h2>How to use</h2>
         <ol>
-            <li>Install <a href="https://www.python.org/downloads/" target="_blank">Python</a> on the PC you want to control (tick <i>"Add python.exe to PATH"</i>).</li>
+            <li>Install <a rel="noopener" href="https://www.python.org/downloads/" target="_blank">Python</a> on the PC you want to control (tick <i>"Add python.exe to PATH"</i>).</li>
             <li>Unzip the download and double-click <code>start.bat</code>. The first run installs what it needs, then shows an address like <code>https://192.168.x.x:8765</code> and your password (shown only once, so write it down).</li>
             <li>Right-click <code>allow-firewall.bat</code> → <i>Run as administrator</i> to allow it on your local network.</li>
             <li>On your phone or another computer, open that address, accept the certificate warning the first time (<i>Advanced → Continue</i>), and type the password.</li>
         </ol>
 
-        <h3>How it works</h3>
+        <h2>How it works</h2>
         <p>The host captures the screen, splits it into 128-pixel tiles, and only JPEG-encodes the tiles that changed. The browser draws them on a canvas and confirms each frame, so a slow network lowers the frame rate instead of building up lag. Mouse and keyboard events go back over the same WebSocket and are injected with the Windows <code>SendInput</code> API. Keys are sent as physical scan codes, so the PC's own keyboard layout interprets them.</p>
         <p>It runs at about 20–30 fps at 1080p on a home network. It has an automated test suite: security, input, clipboard, file transfer, and an end-to-end browser test.</p>
 
-        <h3>Limitations</h3>
+        <h2>Limitations</h2>
         <ul>
             <li>Windows PCs only as the host (any device can be the viewer).</li>
             <li>No audio.</li>
@@ -108,9 +108,9 @@
         <p>Paloma Liz</p>
         <p class="links">
             <a href="/">Home</a> |
-            <a href="https://github.com/palomaspbr" target="_blank">GitHub</a> |
-            <a href="https://www.linkedin.com/in/paloma-liz-huebner-botana-2a0456252/" target="_blank">LinkedIn</a> |
-            <a href="https://www.instagram.com/palomita_liz/" target="_blank">Instagram</a>
+            <a rel="noopener" href="https://github.com/palomaspbr" target="_blank">GitHub</a> |
+            <a rel="noopener" href="https://www.linkedin.com/in/paloma-liz-huebner-botana-2a0456252/" target="_blank">LinkedIn</a> |
+            <a rel="noopener" href="https://www.instagram.com/palomita_liz/" target="_blank">Instagram</a>
         </p>
         <p></p>
     </footer>

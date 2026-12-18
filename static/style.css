@@ -249,7 +249,6 @@ code {
     gap: 10px;
     margin: 10px 0;
 }
-#socials h2, #socials h3 { margin: 0; font-family: var(--hand); font-size: 19px; background: none; transform: none; padding: 0; }
 #socials a, .chip {
     display: inline-block;
     padding: 4px 14px;
