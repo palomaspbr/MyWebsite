@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- seo -->
+    <title>Privacidade · Paloma Liz</title>
+    <meta name="description" content="Como palomaliz.com.br conta as visitas: anônimo, sem IP, sem cookies de rastreamento, apagado em 90 dias.">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://palomaliz.com.br/privacidade/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Paloma Liz">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Privacidade">
+    <meta property="og:description" content="Como palomaliz.com.br conta as visitas: anônimo, sem IP, sem cookies de rastreamento, apagado em 90 dias.">
+    <meta property="og:url" content="https://palomaliz.com.br/privacidade/">
+    <meta property="og:image" content="https://palomaliz.com.br/static/og/home.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Privacidade · palomaliz.com.br">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Privacidade">
+    <meta name="twitter:description" content="Como palomaliz.com.br conta as visitas: anônimo, sem IP, sem cookies de rastreamento, apagado em 90 dias.">
+    <meta name="twitter:image" content="https://palomaliz.com.br/static/og/home.jpg">
+    <meta name="twitter:image:alt" content="Privacidade · palomaliz.com.br">
+    <script src="/static/visit.js" defer></script>
+    <!-- /seo -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="wrapper">
+    <header class="site-top">
+        <a class="btn" href="/">← Home</a>
+        <a class="brand" href="/">Paloma Liz</a>
+    </header>
+    <main class="privacy">
+        <h1 id="main-heading">Privacidade</h1>
+        <p>Este site é pessoal e conta as visitas de forma anônima, só para a Paloma saber quantas pessoas passam por aqui e quais páginas interessam. <a href="#english">English below.</a></p>
+
+        <h2>O que é registrado</h2>
+        <p>Quando você abre uma página, um pequeno script anota:</p>
+        <ul>
+            <li>a página e de onde você veio (o site que tinha o link, ou o <code>?utm_source</code> do link);</li>
+            <li>cidade, região e país aproximados, estimados pela Cloudflare (a hospedagem do site) a partir da conexão;</li>
+            <li>tipo de aparelho, sistema, navegador, tamanho da tela e idioma do navegador;</li>
+            <li>quanto tempo a página ficou na tela, até onde você rolou e em quais links ou botões clicou.</li>
+        </ul>
+
+        <h2>O que <em>não</em> é registrado</h2>
+        <p>Seu endereço IP, nome, e-mail ou o que você digita em formulários. O site não usa Google Analytics, anúncios nem cookies de rastreamento.</p>
+        <p>Para saber se é uma visita de retorno, o navegador guarda um código aleatório (no <code>localStorage</code>, não num cookie). Ele não diz quem você é, e apagar os dados do site no navegador apaga o código.</p>
+
+        <h2>Quem vê e por quanto tempo</h2>
+        <p>Só a Paloma, num painel com senha. Os dados ficam na Cloudflare, não são vendidos nem compartilhados, e são apagados automaticamente depois de <strong>90 dias</strong>.</p>
+
+        <h2>Não quer ser contado?</h2>
+        <p>Se o seu navegador envia <em>Do Not Track</em> ou <em>Global Privacy Control</em>, nada é enviado. Ou use o botão abaixo, que vale para este navegador:</p>
+        <p class="links-row"><button type="button" class="chip" id="optout" hidden></button></p>
+        <p id="optout-state" aria-live="polite"></p>
+
+        <h2>Seus direitos (LGPD)</h2>
+        <p>Pela Lei Geral de Proteção de Dados (Lei 13.709/2018) você pode pedir acesso ou exclusão dos dados das suas visitas: escreva para <a href="mailto:paloma.liz@usp.br">paloma.liz@usp.br</a> e, se puder, mande o código deste navegador: <code id="vid">(nenhum)</code>.</p>
+
+        <h2>Outros serviços</h2>
+        <p>Os ícones vêm do cdnjs (Cloudflare). O karaokê toca vídeos pelo player do YouTube, que segue a <a rel="noopener" target="_blank" href="https://policies.google.com/privacy?hl=pt-BR">política de privacidade do Google</a>. Os apps em que você cria um perfil ou projeto (Jiu-Jitsu, Loaf Tower, Karaokê, LaTeX) guardam o que você enviou (nome, pontos, fotos, textos) até você apagar ou pedir a exclusão.</p>
+
+        <h2 id="english" lang="en">In English</h2>
+        <div lang="en">
+            <p>This site counts visits anonymously: the page, where you came from, an approximate city/region/country (from Cloudflare), device type, system, browser, screen size and language, how long the page was on screen, how far you scrolled and which links or buttons you clicked. No IP address, no names, nothing typed into forms, no Google Analytics, no ads, no tracking cookies. A random code in your browser's local storage tells return visits apart.</p>
+            <p>Only Paloma sees this, in a password-protected panel. It stays on Cloudflare, is never sold or shared, and is deleted after 90 days. Do Not Track / Global Privacy Control are respected, or use the button above. To see or delete your data (Brazil's LGPD), email <a href="mailto:paloma.liz@usp.br">paloma.liz@usp.br</a> with the code shown above.</p>
+        </div>
+        <p class="muted-note">Atualizado em 18 de dezembro de 2026.</p>
+    </main>
+    <footer>
+        <p>Paloma Liz</p>
+        <p class="links">
+            <a href="/">Home</a> |
+            <a rel="noopener" href="https://github.com/palomaspbr" target="_blank">GitHub</a> |
+            <a rel="noopener" href="https://www.linkedin.com/in/paloma-liz-huebner-botana-2a0456252/" target="_blank">LinkedIn</a> |
+            <a rel="noopener" href="https://www.instagram.com/palomita_liz/" target="_blank">Instagram</a>
+        </p>
+    </footer>
+</div>
+<script>
+    // Opt-out for this browser (static/visit.js checks "pl-notrack") + the code to quote in an LGPD request.
+    (function () {
+        var btn = document.getElementById('optout'), state = document.getElementById('optout-state');
+        var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+        try {
+            var vid = localStorage.getItem('pl-vid');
+            if (vid) document.getElementById('vid').textContent = vid;
+            function show() {
+                var off = localStorage.getItem('pl-notrack') === '1';
+                btn.textContent = off ? 'Voltar a contar minhas visitas' : 'Não contar minhas visitas neste navegador';
+                state.textContent = dnt ? 'Seu navegador já pede para não rastrear: nada é enviado.'
+                    : off ? 'Suas visitas não estão sendo contadas neste navegador.' : 'Suas visitas estão sendo contadas (anonimamente).';
+            }
+            btn.hidden = false;
+            btn.onclick = function () {
+                if (localStorage.getItem('pl-notrack') === '1') localStorage.removeItem('pl-notrack');
+                else localStorage.setItem('pl-notrack', '1');
+                show();
+            };
+            show();
+        } catch (e) { state.textContent = 'Este navegador bloqueia o armazenamento local, então nenhuma visita é contada.'; }
+    })();
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 // Cloudflare Worker for palomaliz.com.br (Workers Builds deploys this on every push to master).
 // Everything is static except /jiujitsu/api/* (Chacrinha Jiu-Jitsu API, worker/index.js), /loaf_tower/api/* (Loaf Tower leaderboard, worker/loaf.js)
 // /karaoke/api/* (Karaoke rooms + catalog, worker/karaoke/), /latex/api/* (shared LaTeX Notebook projects, worker/latex/)
-// and /mydrive/api/* (MyDrive private storage, worker/mydrive/; secret MYDRIVE_PASSWORD set in the dashboard).
+// /mydrive/api/* (MyDrive private storage, worker/mydrive/; secret MYDRIVE_PASSWORD set in the dashboard)
+// and /painel/api/* (visitor log + private panel, worker/painel/; secret PAINEL_PASSWORD set in the dashboard).
 // Free plan only: static asset requests are free and unlimited; only API calls count as Worker requests.
 {
   "$schema": "https://unpkg.com/wrangler@4.158.0/config-schema.json",
@@ -12,7 +13,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*"],
+    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*", "/painel/api/*"],
     "not_found_handling": "404-page"
   },
   "d1_databases": [
@@ -29,12 +30,14 @@
     "bindings": [
       { "name": "KARAOKE_ROOM", "class_name": "KaraokeRoom" },
       { "name": "LATEX_ROOM", "class_name": "LatexRoom" },
-      { "name": "MYDRIVE", "class_name": "MyDriveStore" }
+      { "name": "MYDRIVE", "class_name": "MyDriveStore" },
+      { "name": "VISITS", "class_name": "VisitsStore" }
     ]
   },
   "migrations": [
     { "tag": "karaoke-v1", "new_sqlite_classes": ["KaraokeRoom"] },
     { "tag": "latex-v1", "new_sqlite_classes": ["LatexRoom"] },
-    { "tag": "mydrive-v1", "new_sqlite_classes": ["MyDriveStore"] }
+    { "tag": "mydrive-v1", "new_sqlite_classes": ["MyDriveStore"] },
+    { "tag": "painel-v1", "new_sqlite_classes": ["VisitsStore"] }
   ]
 }

@@ -10,9 +10,14 @@ Fields:
   card      how the 1200x630 image is made: dict(kind=..., ...) or None to reuse another page's image (image=).
   image     use this already-rendered image instead (path under static/og/).
   index     False = <meta name="robots" content="noindex"> and left out of sitemap.xml.
+  track     False = don't load /static/visit.js (the anonymous visit counter behind /painel/).
 """
 
 SITE = 'https://palomaliz.com.br'
+
+# Google Search Console "HTML tag" verification: paste only the content="..." value here, then run build.py.
+# It goes on the home page. Leave it there afterwards: Google re-checks it from time to time.
+GOOGLE_SITE_VERIFICATION = ''
 
 PAGES = [
     # ---------- portfolio ----------
@@ -116,9 +121,13 @@ PAGES = [
     dict(path='/karaoke/print/', file='karaoke/print/index.html', lang='en_US', index=False, title='Song Catalog',
          og_title='Karaoke Night · Song catalog', desc='Printable song catalog for the karaoke party.', image='karaoke.jpg'),
     dict(path='/mydrive/', file='mydrive/index.html', lang='pt_BR', index=False, title='MyDrive',
-         og_title='MyDrive', desc='Nuvem privada da Paloma.', image='mydrive.jpg', nofollow=True,
+         og_title='MyDrive', desc='Nuvem privada da Paloma.', image='mydrive.jpg', nofollow=True, track=False,
          card_only=dict(slug='mydrive', kind='notebook', title='MyDrive', text='Private cloud',
                         photos=['static/media/mydrive/card.png'])),
     dict(path='/cookie', file='cookie.html', lang='en_US', index=False, title='Cookie',
          og_title='A cookie for you', desc='A little easter egg on palomaliz.com.br.', image='home.jpg'),
+    dict(path='/privacidade/', file='privacidade/index.html', lang='pt_BR', index=False,
+         title='Privacidade · Paloma Liz', og_title='Privacidade',
+         desc='Como palomaliz.com.br conta as visitas: anônimo, sem IP, sem cookies de rastreamento, apagado em 90 dias.',
+         image='home.jpg'),
 ]

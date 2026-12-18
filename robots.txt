@@ -8,5 +8,6 @@ Disallow: /loaf_tower/api/
 Disallow: /karaoke/api/
 Disallow: /latex/api/
 Disallow: /mydrive/api/
+Disallow: /painel/api/
 
 Sitemap: https://palomaliz.com.br/sitemap.xml

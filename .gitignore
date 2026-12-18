@@ -4,3 +4,5 @@ node_modules/
 .wrangler/
 # local working notes for Claude sessions (never published)
 .notes/
+__pycache__/
+*.pyc

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Painel de visitas</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 54 L8 10 M8 54 L56 54' fill='none' stroke='%232b2520' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M16 48 L16 34 M28 48 L28 22 M40 48 L40 30 M52 48 L52 14' fill='none' stroke='%232f5fb3' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    <!-- Light / dark theme: shared with the whole site (localStorage "theme"), else the device's. -->
+    <script src="/static/theme.js" data-button="none"></script>
+    <link rel="stylesheet" href="/painel/css/sketch.css">
+    <link rel="stylesheet" href="/painel/css/painel.css">
+</head>
+<body class="dash">
+<main>
+    <div class="top">
+        <a class="back" href="/">&larr; palomaliz.com.br</a>
+        <div class="top-right">
+            <button type="button" class="btn small ghost" id="logout-btn" hidden><i data-icon="lock"></i><span>Sair</span></button>
+            <button type="button" class="icon-btn" id="theme-btn"></button>
+        </div>
+    </div>
+
+    <header class="hero">
+        <svg class="doodle" viewBox="0 0 120 100" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M14 86 L14 12 M14 86 L108 86"/>
+                <path d="M30 80 L30 58 L42 58 L42 80 Z" fill="var(--blue)"/>
+                <path d="M52 80 L52 40 L64 40 L64 80 Z" fill="var(--blue)"/>
+                <path d="M74 80 L74 50 L86 50 L86 80 Z" fill="var(--blue)"/>
+                <path d="M96 80 L96 26 L106 26 L106 80" fill="var(--yellow)"/>
+            </g>
+            <path d="M88 6 L92 15 L101 17 L93 22 L95 31 L88 26 L81 31 L83 22 L75 17 L84 15 Z" fill="var(--yellow)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" transform="rotate(12 88 19)"/>
+        </svg>
+        <div>
+            <h1>Painel</h1>
+            <p class="tagline">Quem passou pelo site, quando e por onde.</p>
+        </div>
+    </header>
+
+    <!-- Login -->
+    <section id="login-view" class="login sketch" hidden>
+        <h2><i data-icon="lock"></i> Entrar</h2>
+        <form id="login-form" autocomplete="on">
+            <input type="text" name="username" value="Paloma" autocomplete="username" hidden>
+            <label for="login-pass">Senha</label>
+            <input class="field" id="login-pass" name="password" type="password" autocomplete="current-password" required>
+            <p class="err" id="login-err" aria-live="polite"></p>
+            <button type="submit" class="btn primary" id="login-btn">Entrar</button>
+        </form>
+    </section>
+
+    <!-- Panel -->
+    <section id="panel-view" hidden>
+        <div class="tabs" role="tablist" aria-label="Seções do painel">
+            <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true">Visão geral</button>
+            <button type="button" role="tab" id="tab-visits" aria-controls="visits" aria-selected="false" tabindex="-1">Acessos</button>
+        </div>
+
+        <!-- Overview -->
+        <div id="overview" role="tabpanel" aria-labelledby="tab-overview">
+            <div class="range" role="group" aria-label="Período">
+                <button type="button" data-days="1" aria-pressed="false">24 horas</button>
+                <button type="button" data-days="7" aria-pressed="false">7 dias</button>
+                <button type="button" data-days="30" aria-pressed="true">30 dias</button>
+                <button type="button" data-days="90" aria-pressed="false">90 dias</button>
+            </div>
+            <div class="stats" id="stats"></div>
+            <section class="sketch card chart-card">
+                <h2>Visitas por dia</h2>
+                <div class="chart" id="chart"></div>
+                <details class="as-table">
+                    <summary>Ver como tabela</summary>
+                    <div class="table-wrap"><table id="chart-table"></table></div>
+                </details>
+            </section>
+            <div class="lists" id="lists"></div>
+        </div>
+
+        <!-- Every visit -->
+        <div id="visits" role="tabpanel" aria-labelledby="tab-visits" hidden>
+            <div class="visits-head">
+                <h2 class="section">Cada visita</h2>
+                <button type="button" class="btn small" id="refresh-btn"><i data-icon="refresh"></i><span>Atualizar</span></button>
+            </div>
+            <p class="muted-note">Mais recentes primeiro · horário de São Paulo · uma linha por página vista.</p>
+            <div class="table-wrap sketch">
+                <table class="visits-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Quando</th>
+                            <th scope="col">Página</th>
+                            <th scope="col">De onde veio</th>
+                            <th scope="col">Local</th>
+                            <th scope="col">Aparelho</th>
+                            <th scope="col">Tela</th>
+                            <th scope="col">Tempo</th>
+                            <th scope="col">Rolou</th>
+                            <th scope="col">Clicou</th>
+                            <th scope="col">Visitas</th>
+                            <th scope="col"><span class="sr-only">Detalhes</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="visits-body"></tbody>
+                </table>
+            </div>
+            <p class="empty-note" id="visits-empty" hidden>Nenhuma visita registrada ainda.</p>
+            <button type="button" class="btn" id="more-btn" hidden>Carregar mais</button>
+        </div>
+
+        <p class="me-note" id="me-note"></p>
+    </section>
+
+    <p class="loading" id="loading">Carregando…</p>
+
+    <footer class="dash-foot">
+        <p>Visitas anônimas: sem IP, apagadas depois de 90 dias · <a href="/privacidade/">aviso de privacidade</a></p>
+        <p><a href="/">palomaliz.com.br</a></p>
+    </footer>
+</main>
+
+<dialog id="detail" aria-labelledby="detail-title">
+    <div class="dlg sketch">
+        <div class="dlg-head">
+            <h2 id="detail-title">Visita</h2>
+            <button type="button" class="icon-btn" id="detail-close" aria-label="Fechar"><i data-icon="close"></i></button>
+        </div>
+        <div id="detail-body"></div>
+    </div>
+</dialog>
+<script type="module" src="/painel/js/app.js"></script>
+</body>
+</html>

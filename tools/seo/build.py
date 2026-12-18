@@ -8,7 +8,8 @@ Edit tools/seo/pages.py (titles, descriptions, card text/photos), then run this 
 What it writes:
   static/og/<slug>.jpg  1200x630 share card (WhatsApp, Telegram, X, LinkedIn...), JPEG under ~300 KB.
   each page's <head>    one block between <!-- seo --> and <!-- /seo -->: title, description, canonical,
-                        robots, Open Graph, Twitter card (+ JSON-LD Person on the home page). Older copies of
+                        robots, Open Graph, Twitter card (+ JSON-LD Person on the home page), the visit counter
+                        script (pages.py track=False to skip) and the Google verification tag. Older copies of
                         these tags elsewhere in the <head> are removed, so running it twice changes nothing.
   sitemap.xml           indexable pages, <lastmod> = date of the page's last git commit.
   robots.txt            allow everything except the APIs; points to the sitemap.
@@ -18,7 +19,7 @@ import html, io, json, pathlib, re, subprocess, sys
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from pages import PAGES, SITE  # noqa: E402
+from pages import GOOGLE_SITE_VERIFICATION, PAGES, SITE  # noqa: E402
 
 OG_DIR = ROOT / 'static' / 'og'
 W, H = 1200, 630
@@ -249,6 +250,11 @@ def head_block(p, indent, old_title):
             ],
         }
         lines.append('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
+        if GOOGLE_SITE_VERIFICATION:
+            lines.append(f'<meta name="google-site-verification" content="{attr(GOOGLE_SITE_VERIFICATION)}">')
+    if p.get('track', True):
+        # Anonymous visit counter for /painel/ (static/visit.js; notice at /privacidade/).
+        lines.append('<script src="/static/visit.js" defer></script>')
     lines.append('<!-- /seo -->')
     return ''.join(indent + l + '\n' for l in lines)
 
@@ -306,6 +312,7 @@ def write_robots():
            'Disallow: /karaoke/api/\n'
            'Disallow: /latex/api/\n'
            'Disallow: /mydrive/api/\n'
+           'Disallow: /painel/api/\n'
            '\n'
            f'Sitemap: {SITE}/sitemap.xml\n')
     (ROOT / 'robots.txt').write_text(txt, encoding='utf-8', newline='\n')

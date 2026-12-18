@@ -18,7 +18,7 @@ const STR = {
 
     'dash.new': 'New project', 'dash.upload': 'Upload project', 'dash.upload_hint': '.zip or .tex files',
     'dash.your_projects': 'Your projects', 'dash.templates': 'Start from a template',
-    'dash.search': 'Search projects…', 'dash.empty': 'No projects yet. Pick a template below or create a blank one!',
+    'dash.privacy': 'Privacy', 'dash.search': 'Search projects…', 'dash.empty': 'No projects yet. Pick a template below or create a blank one!',
     'dash.none_found': 'No project matches “{q}”.',
     'dash.edited': 'edited {when}', 'dash.files': '{n} files', 'dash.shared': 'shared', 'dash.readonly': 'read-only',
     'dash.new_title': 'New project', 'dash.new_name': 'Project name', 'dash.new_default': 'My paper',
@@ -158,7 +158,7 @@ const STR = {
 
     'dash.new': 'Novo projeto', 'dash.upload': 'Enviar projeto', 'dash.upload_hint': '.zip ou arquivos .tex',
     'dash.your_projects': 'Seus projetos', 'dash.templates': 'Comece com um modelo',
-    'dash.search': 'Buscar projetos…', 'dash.empty': 'Nenhum projeto ainda. Escolha um modelo abaixo ou crie um em branco!',
+    'dash.privacy': 'Privacidade', 'dash.search': 'Buscar projetos…', 'dash.empty': 'Nenhum projeto ainda. Escolha um modelo abaixo ou crie um em branco!',
     'dash.none_found': 'Nenhum projeto com “{q}”.',
     'dash.edited': 'editado {when}', 'dash.files': '{n} arquivos', 'dash.shared': 'compartilhado', 'dash.readonly': 'só leitura',
     'dash.new_title': 'Novo projeto', 'dash.new_name': 'Nome do projeto', 'dash.new_default': 'Meu trabalho',

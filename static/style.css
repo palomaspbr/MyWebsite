@@ -592,6 +592,7 @@ footer {
 footer p { margin: 4px 0; }
 footer p:first-child { font-family: var(--brush); font-size: 24px; color: var(--ink); }
 footer p:empty { display: none; }
+footer p.privacy-note { font-size: 15px; }
 footer a { margin: 0 6px; }
 
 /*#endregion Footer*/
