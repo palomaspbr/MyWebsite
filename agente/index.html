@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ren</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="same-origin">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='16' width='44' height='36' rx='10' fill='%232f5fb3' stroke='%232b2520' stroke-width='4'/%3E%3Ccircle cx='24' cy='33' r='4' fill='%23fff'/%3E%3Ccircle cx='40' cy='33' r='4' fill='%23fff'/%3E%3Cpath d='M32 16 V6' stroke='%232b2520' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <!-- Light / dark theme: shared with the whole site (localStorage "theme"), else the device's. -->
+    <script src="/static/theme.js" data-button="none"></script>
+    <link rel="stylesheet" href="/painel/css/sketch.css">
+    <link rel="stylesheet" href="/painel/css/painel.css">
+    <link rel="stylesheet" href="/agente/css/agente.css">
+</head>
+<body class="dash">
+<main>
+    <div class="top">
+        <a class="back" href="/">&larr; palomaliz.com.br</a>
+        <div class="top-right">
+            <button type="button" class="btn small ghost" id="logout-btn" hidden><i data-icon="lock"></i><span>Sair</span></button>
+            <button type="button" class="icon-btn" id="theme-btn"></button>
+        </div>
+    </div>
+
+    <header class="hero">
+        <svg class="doodle" viewBox="0 0 120 100" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="26" y="30" width="68" height="54" rx="16" fill="var(--blue)"/>
+                <circle cx="48" cy="56" r="6" fill="var(--paper)"/>
+                <circle cx="72" cy="56" r="6" fill="var(--paper)"/>
+                <path d="M50 72 Q60 78 70 72"/>
+                <path d="M60 30 L60 14"/>
+                <circle cx="60" cy="11" r="4" fill="var(--yellow)"/>
+                <path d="M20 50 L26 50 M94 50 L100 50"/>
+            </g>
+            <path d="M98 6 L101 13 L108 14 L102 18 L104 25 L98 21 L92 25 L94 18 L88 14 L95 13 Z" fill="var(--yellow)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>
+        <div>
+            <h1>Ren</h1>
+            <p class="tagline">Seu agente no WhatsApp: o que ele faz, o que pode fazer e quem entrou aqui.</p>
+        </div>
+    </header>
+
+    <!-- Login -->
+    <section id="login-view" class="login sketch" hidden>
+        <h2><i data-icon="lock"></i> Entrar</h2>
+        <form id="login-form" autocomplete="on">
+            <input type="text" name="username" value="Paloma" autocomplete="username" hidden>
+            <label for="login-pass">Senha</label>
+            <input class="field" id="login-pass" name="password" type="password" autocomplete="current-password" required>
+            <p class="err" id="login-err" aria-live="polite"></p>
+            <button type="submit" class="btn primary" id="login-btn">Entrar</button>
+        </form>
+    </section>
+
+    <section id="panel-view" hidden>
+        <div class="tabs" role="tablist" aria-label="Seções do painel">
+            <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true">Visão</button>
+            <button type="button" role="tab" id="tab-controls" aria-controls="controls" aria-selected="false" tabindex="-1">Controles</button>
+            <button type="button" role="tab" id="tab-activity" aria-controls="activity" aria-selected="false" tabindex="-1">Atividade</button>
+            <button type="button" role="tab" id="tab-contacts" aria-controls="contacts" aria-selected="false" tabindex="-1">Contatos</button>
+            <button type="button" role="tab" id="tab-access" aria-controls="access" aria-selected="false" tabindex="-1">Acessos</button>
+        </div>
+
+        <!-- Visão -->
+        <div id="overview" role="tabpanel" aria-labelledby="tab-overview">
+            <div class="quick sketch">
+                <label class="qt"><span class="switch"><input type="checkbox" id="q-enabled"><span></span></span> Ren ligado</label>
+                <label class="qt"><span class="switch"><input type="checkbox" id="q-rehearsal"><span></span></span> Ensaio <small>(respostas só para você)</small></label>
+                <label class="qt"><span class="switch"><input type="checkbox" id="q-autoreply"><span></span></span> Resposta automática</label>
+                <button type="button" class="btn small" id="test-btn"><i data-icon="play"></i><span>Mandar teste</span></button>
+            </div>
+            <div class="stats" id="stats"></div>
+            <h2 class="section">Esperando você</h2>
+            <div id="pending"></div>
+            <h2 class="section">Respostas automáticas na fila</h2>
+            <div id="ar-queue"></div>
+            <p class="muted-note" id="seen-note"></p>
+        </div>
+
+        <!-- Controles -->
+        <form id="controls" role="tabpanel" aria-labelledby="tab-controls" hidden>
+            <section class="sketch card form-card">
+                <h2>Geral</h2>
+                <label class="row"><span class="switch"><input type="checkbox" name="enabled"><span></span></span> Ren ligado</label>
+                <label class="row"><span class="switch"><input type="checkbox" name="rehearsal"><span></span></span> Ensaio: toda resposta vai só para a sua conversa com você mesma</label>
+                <div class="grid2">
+                    <label>Modelo do Claude
+                        <select class="field" name="model">
+                            <option value="haiku">Haiku (rápido)</option>
+                            <option value="sonnet">Sonnet (equilibrado)</option>
+                            <option value="opus">Opus (mais forte)</option>
+                        </select>
+                    </label>
+                    <label>Pedidos por dia (máx.)<input class="field" type="number" name="maxPerDay" min="1" max="1000"></label>
+                    <label>Mensagens de contexto<input class="field" type="number" name="contextMessages" min="5" max="80"></label>
+                    <label>Prefixo das respostas<input class="field" type="text" name="prefix" maxlength="40"></label>
+                </div>
+            </section>
+
+            <section class="sketch card form-card">
+                <h2>O que o Ren pode fazer</h2>
+                <p class="muted-note">Desligado = a ferramenta some para o Claude. Tudo que manda algo para alguém ou mexe no PC sempre pede sua confirmação.</p>
+                <div class="perms" id="perms"></div>
+            </section>
+
+            <section class="sketch card form-card">
+                <h2>Resposta automática</h2>
+                <label class="row"><span class="switch"><input type="checkbox" name="autoReply.enabled"><span></span></span> Ligada (só conversas individuais, nunca grupos, nunca marca como lida)</label>
+                <div class="grid2">
+                    <label>Responder depois de (minutos)<input class="field" type="number" name="autoReply.minutes" min="1" max="1440"></label>
+                    <label>No máximo 1 vez por conversa a cada (horas)<input class="field" type="number" name="autoReply.cooldownHours" min="0" max="168"></label>
+                </div>
+                <label class="row"><span class="switch"><input type="checkbox" name="autoReply.useAI"><span></span></span> O Claude escreve a resposta (se desligado, usa o texto fixo abaixo)</label>
+                <label class="row"><span class="switch"><input type="checkbox" name="autoReply.onlyKnown"><span></span></span> Só para quem já conversou com você</label>
+                <label>Texto<textarea class="field" name="autoReply.message" rows="3" maxlength="1000"></textarea></label>
+                <label>Números que nunca recebem (um por linha, com DDI e DDD)<textarea class="field" name="autoReply.excluded" rows="4" placeholder="5511999998888"></textarea></label>
+            </section>
+
+            <div class="save-bar">
+                <button type="submit" class="btn primary" id="save-btn"><i data-icon="check"></i><span>Salvar</span></button>
+                <span class="save-msg" id="save-msg" aria-live="polite"></span>
+            </div>
+        </form>
+
+        <!-- Atividade -->
+        <div id="activity" role="tabpanel" aria-labelledby="tab-activity" hidden>
+            <div class="filters">
+                <select class="field" id="ev-kind" aria-label="Tipo">
+                    <option value="">Tudo</option>
+                    <option value="command">Comandos</option>
+                    <option value="reply">Respostas</option>
+                    <option value="tool">Ferramentas</option>
+                    <option value="confirm">Confirmações</option>
+                    <option value="autoreply">Respostas automáticas</option>
+                    <option value="email">E-mail</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="pc">PC</option>
+                    <option value="painel">Painel</option>
+                    <option value="system">Sistema</option>
+                    <option value="error">Erros</option>
+                </select>
+                <input class="field" id="ev-q" type="search" placeholder="Buscar…" aria-label="Buscar">
+                <button type="button" class="btn small" id="ev-refresh"><i data-icon="refresh"></i><span>Atualizar</span></button>
+            </div>
+            <ol class="events" id="events"></ol>
+            <p class="empty-note" id="events-empty" hidden>Nada por aqui ainda.</p>
+            <button type="button" class="btn" id="ev-more" hidden>Carregar mais</button>
+        </div>
+
+        <!-- Contatos -->
+        <div id="contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
+            <p class="muted-note">Contatos que o Ren conhece (atualizado a cada 10 min). Marque quem nunca deve receber resposta automática.</p>
+            <input class="field" id="ct-q" type="search" placeholder="Buscar nome ou número…" aria-label="Buscar contato">
+            <div class="table-wrap sketch">
+                <table class="ct-table">
+                    <thead><tr><th scope="col">Nome</th><th scope="col">Número</th><th scope="col">Já conversou</th><th scope="col">Sem resposta automática</th></tr></thead>
+                    <tbody id="ct-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Acessos -->
+        <div id="access" role="tabpanel" aria-labelledby="tab-access" hidden>
+            <h2 class="section">Aparelhos com o painel aberto</h2>
+            <div id="sessions"></div>
+            <button type="button" class="btn small" id="revoke-btn"><i data-icon="lock"></i><span>Sair de todos os outros</span></button>
+            <h2 class="section">Entradas no painel</h2>
+            <div class="table-wrap sketch">
+                <table>
+                    <thead><tr><th scope="col">Quando</th><th scope="col">Resultado</th><th scope="col">Local</th><th scope="col">Aparelho</th></tr></thead>
+                    <tbody id="logins-body"></tbody>
+                </table>
+            </div>
+            <p class="muted-note">Locais são a estimativa do Cloudflare pela conexão. Guardado por 90 dias.</p>
+        </div>
+    </section>
+
+    <p class="loading" id="loading">Carregando…</p>
+
+    <footer class="dash-foot">
+        <p>Ren · atividade guardada por 30 dias · <a href="/painel/">painel de visitas</a></p>
+    </footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="/agente/js/app.js"></script>
+</body>
+</html>
