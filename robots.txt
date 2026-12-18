@@ -1,0 +1,12 @@
+# palomaliz.com.br (made by tools/seo/build.py)
+# Pages that should stay out of Google use <meta name="robots" content="noindex"> instead of being
+# blocked here, so crawlers can read that tag (and apps can still show link previews).
+User-agent: *
+Allow: /
+Disallow: /jiujitsu/api/
+Disallow: /loaf_tower/api/
+Disallow: /karaoke/api/
+Disallow: /latex/api/
+Disallow: /mydrive/api/
+
+Sitemap: https://palomaliz.com.br/sitemap.xml

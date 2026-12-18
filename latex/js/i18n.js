@@ -5,6 +5,7 @@
 const STR = {
   en: {
     'app.name': 'LaTeX Notebook',
+    'app.title': 'LaTeX Notebook · Free online LaTeX editor with live PDF',
     'app.tagline': 'Write LaTeX in your browser and see the PDF right next to it.',
     'app.back_site': 'Back to palomaliz.com.br',
     'common.cancel': 'Cancel', 'common.ok': 'OK', 'common.save': 'Save', 'common.create': 'Create', 'common.close': 'Close',
@@ -144,6 +145,7 @@ const STR = {
   },
   pt: {
     'app.name': 'Caderno LaTeX',
+    'app.title': 'Caderno LaTeX · Editor de LaTeX online e grátis, com PDF ao vivo',
     'app.tagline': 'Escreva LaTeX no navegador e veja o PDF ao lado.',
     'app.back_site': 'Voltar para palomaliz.com.br',
     'common.cancel': 'Cancelar', 'common.ok': 'OK', 'common.save': 'Salvar', 'common.create': 'Criar', 'common.close': 'Fechar',

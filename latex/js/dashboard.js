@@ -267,6 +267,6 @@ $('#upload-btn').onclick = () => { $('#upload-input').value = ''; $('#upload-inp
 $('#upload-input').onchange = (e) => importFiles(e.target.files);
 $('#join-btn').onclick = joinLink;
 $('#search').addEventListener('input', render);
-document.title = t('app.name');
+document.title = t('app.title'); // same text as the <title> in latex/index.html (tools/seo/pages.py)
 load().then(() => { showStorage(); setTimeout(gc, 3000); });
 store.persist();
