@@ -201,7 +201,7 @@
     // 2026 season timeline.
     const EVENTS = {
         euro: {
-            photo: '/static/media/parkour/euro2026-atomium.jpg',
+            photo: '/static/media/parkour/euro2026-atomium.webp',
             pt: {
                 alt: 'Paloma em frente ao Atomium, em Bruxelas',
                 place: 'Leuven, Bélgica · Abril',
@@ -218,7 +218,7 @@
             }
         },
         world: {
-            photo: '/static/media/parkour/spl5-origins-1.jpg',
+            photo: '/static/media/parkour/spl5-origins-1.webp',
             pt: {
                 alt: 'Paloma em frente à Origins Parkour, em Vancouver',
                 place: 'Vancouver, Canadá · Agosto',
@@ -235,7 +235,7 @@
             }
         },
         cbg: {
-            photo: '/static/media/parkour/cbg2026.jpg',
+            photo: '/static/media/parkour/cbg2026.webp',
             pt: {
                 alt: 'Paloma com as medalhas de bronze do Brasileiro 2026',
                 place: 'Brasil · Outubro',
@@ -252,7 +252,7 @@
             }
         },
         consugi: {
-            photo: '/static/media/parkour/consugi2026-team.jpg',
+            photo: '/static/media/parkour/consugi2026-team.webp',
             pt: {
                 alt: 'Seleção Brasileira no Sul-Americano CONSUGI',
                 place: 'América do Sul · Outubro',
@@ -269,7 +269,7 @@
             }
         },
         voltz: {
-            photo: '/static/media/parkour/voltz2026-vault.jpg',
+            photo: '/static/media/parkour/voltz2026-vault.webp',
             pt: {
                 alt: 'Paloma passando por cima de uma barra na Voltz 2026',
                 place: 'Brasil · Novembro',
