@@ -20,6 +20,10 @@ latex/                         LaTeX Notebook, an online LaTeX editor (/latex): 
                                js/ (ES modules, no build step), css/, vendor/ (CodeMirror+Yjs, pdf.js, fflate: generated,
                                don't edit). Docs, tests and the vendor build live outside the repo in C:\latex
 worker/latex/                  Its sharing API: real-time collaboration (Durable Object LatexRoom)
+mycommute/                     MyCommute, trip planner for São Paulo buses, metro and trains (/mycommute), installable (PWA).
+                               Routes and timetables: Transitous, called from the browser. Leaflet in vendor/
+worker/mycommute/              Its API: live bus arrivals from SPTrans (secret SPTRANS_TOKEN; without it, timetables only)
+tests/mycommute/               Its tests: node --test unit.test.mjs, and browser_test.py (needs wrangler dev + internet)
 incremental/                   Floating Foundry, Unity WebGL prototype of an incremental factory game (/incremental,
                                not linked from the home page). Built and copied by tools/deploy.sh in the game's
                                own folder; Build/*.unityweb are gzip files the Unity loader decompresses itself

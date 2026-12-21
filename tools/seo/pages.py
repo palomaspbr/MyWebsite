@@ -79,6 +79,12 @@ PAGES = [
               'Free, no account.',
          card=dict(kind='notebook', title='LaTeX Notebook', text='Write LaTeX, see the PDF live, edit together. Free, no account.',
                    photos=['static/media/latex/card.png'])),
+    dict(path='/mycommute/', file='mycommute/index.html', lang='pt_BR', slug='mycommute',
+         title='MyCommute · Rotas de ônibus, metrô e trem em São Paulo',
+         desc='Planeje sua viagem na Grande São Paulo: ônibus, metrô, trem e linhas intermunicipais, com horários por '
+              'parada. Grátis, no navegador ou instalado no celular.',
+         card=dict(kind='notebook', title='MyCommute', text='Ônibus, metrô e trem em São Paulo, de porta a porta',
+                   photos=['static/media/mycommute/card.png'])),
     dict(path='/karaoke/', file='karaoke/index.html', lang='en_US', slug='karaoke',
          title='Karaoke Night · A free karaoke party with phones and a TV',
          desc='Start a free karaoke party in your browser: guests scan a QR code and queue songs from their phones, '

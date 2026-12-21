@@ -4,6 +4,7 @@ import { handleLatex, LATEX_PREFIX } from './latex/index.js';
 import { handleMyDrive, MYDRIVE_PREFIX } from './mydrive/index.js';
 import { handlePainel, PAINEL_PREFIX } from './painel/index.js';
 import { handleAgente, AGENTE_PREFIX } from './agente/index.js';
+import { handleMyCommute, MYCOMMUTE_PREFIX } from './mycommute/index.js';
 
 // Karaoke rooms and shared LaTeX projects are Durable Objects; the classes must be exported from the main module.
 export { KaraokeRoom } from './karaoke/room.js';
@@ -610,6 +611,8 @@ export default {
     if (url.pathname.startsWith(PAINEL_PREFIX)) return handlePainel(request, env);
     // Ren, Paloma's WhatsApp agent (worker/agente/): mailbox between the /agente/ panel and the Ren VM
     if (url.pathname.startsWith(AGENTE_PREFIX)) return handleAgente(request, env);
+    // MyCommute (worker/mycommute/): live bus arrivals from SPTrans, keeping the token secret
+    if (url.pathname.startsWith(MYCOMMUTE_PREFIX)) return handleMyCommute(request, env);
     if (url.pathname !== API_PREFIX && !url.pathname.startsWith(API_PREFIX + '/')) {
       // Not the API: hand back to the static assets (normally never reached, see wrangler.jsonc).
       return env.ASSETS.fetch(request);

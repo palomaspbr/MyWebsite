@@ -1,0 +1,22 @@
+{
+  "id": "/mycommute/",
+  "name": "MyCommute",
+  "short_name": "MyCommute",
+  "description": "Ônibus, metrô e trem em São Paulo, de porta a porta.",
+  "lang": "pt-BR",
+  "start_url": "/mycommute/",
+  "scope": "/mycommute/",
+  "display": "standalone",
+  "background_color": "#fbf6e9",
+  "theme_color": "#fbf6e9",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "/mycommute/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/mycommute/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/mycommute/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Paradas", "url": "/mycommute/?v=stops" },
+    { "name": "Salvos", "url": "/mycommute/?v=saved" }
+  ]
+}

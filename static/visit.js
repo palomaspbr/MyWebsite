@@ -65,7 +65,7 @@
     var clicks = [];
     document.addEventListener('click', function (e) {
         var el = e.target && e.target.closest && e.target.closest('a[href], button, [role="button"], summary');
-        if (!el || clicks.length >= 20) return;
+        if (!el || clicks.length >= 20 || el.closest('[data-no-visit]')) return; // data-no-visit: labels may be personal (MyCommute)
         var label;
         if (el.tagName === 'A') {
             try {

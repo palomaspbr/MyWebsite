@@ -4,6 +4,7 @@
 // /mydrive/api/* (MyDrive private storage, worker/mydrive/; secret MYDRIVE_PASSWORD set in the dashboard)
 // /painel/api/* (visitor log + private panel, worker/painel/; secret PAINEL_PASSWORD set in the dashboard)
 // and /agente/api/* (Ren agent panel <-> VM mailbox, worker/agente/; secrets AGENTE_PASSWORD and AGENTE_TOKEN).
+// /mycommute/api/* is MyCommute live bus arrivals (worker/mycommute/; secret SPTRANS_TOKEN).
 // Free plan only: static asset requests are free and unlimited; only API calls count as Worker requests.
 {
   "$schema": "https://unpkg.com/wrangler@4.158.0/config-schema.json",
@@ -14,7 +15,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*", "/painel/api/*", "/agente/api/*"],
+    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*", "/painel/api/*", "/agente/api/*", "/mycommute/api/*"],
     "not_found_handling": "404-page"
   },
   "d1_databases": [

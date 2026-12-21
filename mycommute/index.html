@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- seo -->
+    <title>MyCommute · Rotas de ônibus, metrô e trem em São Paulo</title>
+    <meta name="description" content="Planeje sua viagem na Grande São Paulo: ônibus, metrô, trem e linhas intermunicipais, com horários por parada. Grátis, no navegador ou instalado no celular.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://palomaliz.com.br/mycommute/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Paloma Liz">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="MyCommute · Rotas de ônibus, metrô e trem em São Paulo">
+    <meta property="og:description" content="Planeje sua viagem na Grande São Paulo: ônibus, metrô, trem e linhas intermunicipais, com horários por parada. Grátis, no navegador ou instalado no celular.">
+    <meta property="og:url" content="https://palomaliz.com.br/mycommute/">
+    <meta property="og:image" content="https://palomaliz.com.br/static/og/mycommute.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="MyCommute · Rotas de ônibus, metrô e trem em São Paulo · palomaliz.com.br">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="MyCommute · Rotas de ônibus, metrô e trem em São Paulo">
+    <meta name="twitter:description" content="Planeje sua viagem na Grande São Paulo: ônibus, metrô, trem e linhas intermunicipais, com horários por parada. Grátis, no navegador ou instalado no celular.">
+    <meta name="twitter:image" content="https://palomaliz.com.br/static/og/mycommute.jpg">
+    <meta name="twitter:image:alt" content="MyCommute · Rotas de ônibus, metrô e trem em São Paulo · palomaliz.com.br">
+    <script src="/static/visit.js" defer></script>
+    <!-- /seo -->
+    <link rel="icon" href="/mycommute/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/mycommute/icons/icon-192.png">
+    <link rel="manifest" href="/mycommute/manifest.webmanifest">
+    <meta name="theme-color" content="#fbf6e9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+    <!-- Light / dark theme: shared with the whole site (localStorage "theme"), else the device's. -->
+    <script src="/static/theme.js" data-button="none"></script>
+    <link rel="stylesheet" href="/mycommute/css/sketch.css">
+    <link rel="stylesheet" href="/mycommute/css/app.css">
+</head>
+<!-- data-no-visit: the site's visit counter must not record labels here (they contain addresses). -->
+<body data-no-visit>
+<main>
+    <div class="top">
+        <a class="back" href="/">&larr; palomaliz.com.br</a>
+        <div class="top-right">
+            <button type="button" class="btn small" id="install-btn" hidden><i data-icon="download"></i><span data-t="install"></span></button>
+            <button type="button" class="btn small ghost" id="lang-btn"></button>
+            <button type="button" class="icon-btn" id="theme-btn"></button>
+        </div>
+    </div>
+    <header class="hero">
+        <svg class="doodle" viewBox="0 0 120 90" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M10 22 C10 14 14 11 22 11 L100 10 C107 10 110 14 110 21 L111 66 L10 67 Z" fill="var(--yellow)"/>
+                <path d="M19 21 L45 20 L45 41 L19 42 Z M53 20 L78 20 L78 41 L53 41 Z M86 20 L102 20 L103 66 L86 66 Z" fill="var(--blue)"/>
+                <path d="M10 52 L85 51"/>
+                <path d="M32 58 C39 58 43 63 43 69 C43 76 38 80 32 80 C25 80 21 75 21 69 C21 63 26 58 32 58 Z M80 58 C87 58 91 63 91 69 C91 76 86 80 80 80 C73 80 69 75 69 69 C69 63 74 58 80 58 Z" fill="var(--paper-2)"/>
+            </g>
+        </svg>
+        <div>
+            <h1>MyCommute</h1>
+            <p class="tagline" data-t="tagline"></p>
+        </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-go" aria-controls="go" aria-selected="true" data-t="tab_go"></button>
+        <button type="button" role="tab" id="tab-stops" aria-controls="stops" aria-selected="false" tabindex="-1" data-t="tab_stops"></button>
+        <button type="button" role="tab" id="tab-saved" aria-controls="saved" aria-selected="false" tabindex="-1" data-t="tab_saved"></button>
+    </div>
+
+    <section id="go" role="tabpanel" aria-labelledby="tab-go">
+        <form id="plan-form" class="sketch planner" autocomplete="off">
+            <div class="places">
+                <div class="place" data-place="from"></div>
+                <div class="place" data-place="to"></div>
+                <button type="button" class="icon-btn" id="swap-btn"><i data-icon="swap"></i></button>
+            </div>
+            <div class="when">
+                <label class="sr-only" for="when" data-t="when"></label>
+                <select class="field" id="when">
+                    <option value="now" data-t="leave_now"></option>
+                    <option value="leave" data-t="leave_at"></option>
+                    <option value="arrive" data-t="arrive_by"></option>
+                </select>
+                <label class="sr-only" for="at" data-t="date_time"></label>
+                <input class="field" type="datetime-local" id="at" hidden>
+                <button type="submit" class="btn primary" id="plan-btn"><i data-icon="search"></i><span data-t="search"></span></button>
+            </div>
+        </form>
+        <div id="results" aria-live="polite"></div>
+        <div id="trip" hidden></div>
+    </section>
+
+    <section id="stops" role="tabpanel" aria-labelledby="tab-stops" hidden>
+        <div class="sketch planner">
+            <div class="place" data-place="stop"></div>
+            <button type="button" class="btn" id="near-btn"><i data-icon="locate"></i><span data-t="nearby"></span></button>
+        </div>
+        <div id="stop-list" aria-live="polite"></div>
+        <div id="board" hidden></div>
+    </section>
+
+    <section id="saved" role="tabpanel" aria-labelledby="tab-saved" hidden></section>
+
+    <footer>
+        <p id="live-note" hidden data-t="live_off"></p>
+        <p><span data-t="data_by"></span> <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (SPTrans, ARTESP),
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap</a>. <span data-t="disclaimer"></span></p>
+        <p data-t="privacy"></p>
+    </footer>
+</main>
+
+<dialog id="pick" class="sheet wide" aria-labelledby="pick-title">
+    <h2 id="pick-title" data-t="pick_title"></h2>
+    <button type="button" class="icon-btn close" id="pick-close"><i data-icon="close"></i></button>
+    <div class="map-frame"><div id="pick-map"></div><i class="crosshair" data-icon="pin"></i></div>
+    <div class="actions"><button type="button" class="btn primary" id="pick-ok" data-t="pick_ok"></button></div>
+</dialog>
+<div id="toasts" role="status"></div>
+<noscript>MyCommute precisa de JavaScript. / MyCommute needs JavaScript.</noscript>
+<script type="module" src="/mycommute/js/app.js"></script>
+</body>
+</html>
