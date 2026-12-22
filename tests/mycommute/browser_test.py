@@ -64,6 +64,15 @@ with sync_playwright() as pw:
     page.click('#plan-btn')
     check('asks for places first', page.locator('.toast.error').count() == 1)
 
+    # Search: a business and a street number (from data/), and a station (from the router)
+    for text, first in (('tracer parkour santana', 'Tracer Parkour'), ('rua doutor zuquim 859', 'Rua Doutor Zuquim, 859'), ('metrô santana', 'Santana')):
+        page.fill('#p-to', '')
+        page.fill('#p-to', text)
+        page.wait_for_selector('#o-to li[id]', timeout=30000)
+        got = page.locator('#o-to li[id]').first.inner_text()
+        check(f'search: {text}', got.startswith(first + '\n') or got.startswith(first), got)
+        shot('search-' + text.split()[0])
+
     # Rush hour: metro line 1 must appear (the router alone hides it), with São Paulo time on a New York device.
     pick('from', 'Praça da Sé')
     pick('to', 'Terminal Santana')

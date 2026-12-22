@@ -1,6 +1,7 @@
 // Everything the app asks for. Transitous (free, run by volunteers): https://transitous.org/api/
 // Keep it light: over 720 trip searches a day needs an agreement with them.
-import { bestMatches, cleanName, meters } from './trip.js';
+import { cleanName, meters } from './trip.js';
+import { mergePlaces, searchLocal } from './search.js';
 import { langCode } from './i18n.js';
 
 const ROUTER = 'https://api.transitous.org/api';
@@ -33,7 +34,9 @@ function area(x) {
   const names = (x.areas || []).filter((a) => a.default || a.adminLevel >= 9).map((a) => a.name);
   return [...new Set(names)].reverse().join(', ');
 }
-export async function findPlaces(text) {
+async function routerPlaces(typed) {
+  // Its stations are just "Santana": "metrô santana" finds shops
+  const text = typed.split(/\s+/).filter((w) => !/^(metr[oô]|esta[cç][aã]o|cptm|trem)$/i.test(w)).join(' ') || typed;
   const list = await get('/v1/geocode', { text, language: langCode(), place: point(SAO_PAULO), placeBias: 2 });
   const seen = new Set(), out = [];
   for (const x of list) {
@@ -43,9 +46,16 @@ export async function findPlaces(text) {
     const key = name + '|' + area(x);
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    out.push({ name, area: area(x), lat: x.lat, lon: x.lon, stopId: x.type === 'STOP' ? x.id : undefined });
+    out.push({ name, area: area(x), lat: x.lat, lon: x.lon, stopId: x.type === 'STOP' ? x.id : undefined, far: meters(SAO_PAULO, x) > 70000 });
   }
-  return bestMatches(out, text).slice(0, 8);
+  return out;
+}
+
+/** Stops and well-known places from the router, addresses and other places from our own files. One of them failing is fine. */
+export async function findPlaces(text) {
+  const [router, local] = await Promise.allSettled([routerPlaces(text), searchLocal(text)]);
+  if (router.status === 'rejected' && local.status === 'rejected') throw router.reason;
+  return mergePlaces(router.value || [], local.value || { streets: [], places: [] }, text);
 }
 
 export async function stopsNear(p) {

@@ -34,6 +34,7 @@ const TEXT = {
   pick_title: ['Arraste o mapa até o ponto', 'Drag the map to the point'], pick_ok: ['Usar este ponto', 'Use this point'], map_point: ['Ponto no mapa', 'Point on the map'], close: ['Fechar', 'Close'],
   install: ['Instalar', 'Install'], ios_install: ['No iPhone: toque em Compartilhar e em "Adicionar à Tela de Início".', 'On iPhone: tap Share, then "Add to Home Screen".'],
   live_off: ['Chegadas ao vivo ainda não estão ligadas: os horários são os da tabela.', 'Live arrivals are not connected yet: times come from the timetable.'],
+  places_by: ['Endereços e lugares:', 'Addresses and places:'],
   data_by: ['Rotas e horários:', 'Routes and timetables:'], disclaimer: ['Confira com a operadora antes de viagens importantes.', 'Check with the operator before important trips.'],
   privacy: ['Seus trajetos ficam só neste aparelho. A busca de rotas envia os dois pontos ao Transitous.', 'Your trips stay on this device. A route search sends both points to Transitous.'],
   other_lang: ['English', 'Português'], light: ['Mudar para o modo claro', 'Switch to light mode'], dark: ['Mudar para o modo escuro', 'Switch to dark mode'],

@@ -45,14 +45,6 @@ export function cleanName(name) {
     .replace(/\s+-\s+SP\b/g, '').replace(/[\s,-]+$/, '').replace(/\s{2,}/g, ' ').trim();
 }
 
-/** The geocoder guesses loosely: names with every typed word go first, its own order otherwise. */
-export function bestMatches(list, text) {
-  const words = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  const wanted = words(text);
-  const missing = (x) => { const have = words(`${x.name} ${x.area}`); return wanted.filter((w) => !have.some((h) => h.startsWith(w))).length; };
-  return list.map((x) => [missing(x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-}
-
 /** SPTrans stop code of a router stop id, or null (intermunicipal stops have no live data). */
 export const sptransCode = (stopId) => (/^br-sao-paulo_(\d{1,12})$/.exec(stopId || '') || [])[1] || null;
 

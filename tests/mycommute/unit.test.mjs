@@ -2,7 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { peakTrips, needsFix, midday, isBroken } from '../../mycommute/js/peak.js';
-import { bestMatches, rank, board, cleanName, minutesBetween, decodeLine, toHash, fromHash, sptransCode } from '../../mycommute/js/trip.js';
+import { rank, board, cleanName, minutesBetween, decodeLine, toHash, fromHash, sptransCode } from '../../mycommute/js/trip.js';
+import { words } from '../../mycommute/js/words.js';
+import { houseAt, mergePlaces, parse, searchLocal, useLoader } from '../../mycommute/js/search.js';
+import { existsSync, readFileSync } from 'node:fs';
 import { handleMyCommute, simplify } from '../../worker/mycommute/index.js';
 
 const T = (hhmm) => Date.parse(`2026-12-22T${hhmm}:00-03:00`);
@@ -66,7 +69,6 @@ test('arrivals: live replaces the timetable for that line only', () => {
 });
 
 test('small helpers', () => {
-  assert.deepEqual(bestMatches([{ name: 'Prainha da Praça', area: '' }, { name: 'Praça da Sé', area: '' }], 'praca da se').map((x) => x.name), ['Praça da Sé', 'Prainha da Praça']);
   assert.equal(cleanName('Rua X, 167 - Centro, Cidade - SP, 07600-000, Brasil'), 'Rua X, 167 - Centro, Cidade');
   assert.equal(cleanName('Sé ,  -'), 'Sé');
   assert.equal(minutesBetween('23:58', '00:03'), 5);
@@ -101,4 +103,41 @@ test('live proxy: logs in, retries once when the login expired, hides the token'
     assert.equal((await handleMyCommute(req('3'), env)).status, 502);
   } finally { globalThis.fetch = real; }
   assert.deepEqual(simplify(null), { now: '', lines: [] });
+});
+
+test('words: abbreviations, accents, spelling and numbers written out', () => {
+  assert.deepEqual(words('R. Dr. Zuquim'), words('rua doutor zuquim'));
+  assert.deepEqual(words('Av. Luís de Souza'), words('avenida Luiz Sousa'));
+  assert.deepEqual(words('Rua Vinte e Cinco de Março'), words('rua 25 de marco'));
+  assert.notDeepEqual(words('Sé'), words('Zé'));
+});
+
+test('house number: only after a name, never the postcode', () => {
+  assert.equal(parse('rua doutor zuquim 859').number, 859);
+  assert.equal(parse('R. Dr. Zuquim, 859 - Santana, São Paulo - SP, 02035-011').number, 859);
+  assert.equal(parse('rua 25 de março').number, null);
+  assert.equal(parse('rua 25 de março 500').number, 500);
+});
+
+test('a house between two known numbers is placed between them', () => {
+  const street = [100, -2350000, -4660000, 100, 100, 0];
+  assert.deepEqual(houseAt(street, 150), { lat: -23.4995, lon: -46.6, exact: true });
+  assert.equal(houseAt(street, 900).exact, false);
+});
+
+test('the real data finds places and addresses', async () => {
+  useLoader(async (path) => {
+    const url = new URL('../../mycommute/data/' + path, import.meta.url);
+    return existsSync(url) ? JSON.parse(readFileSync(url, 'utf8')) : null;
+  });
+  const first = async (text) => mergePlaces([], await searchLocal(text), text)[0];
+  const near = (p, lat, lon) => assert.ok(Math.abs(p.lat - lat) < 0.002 && Math.abs(p.lon - lon) < 0.002, JSON.stringify(p));
+  const gym = await first('tracer parkour santana');
+  assert.equal(gym.name, 'Tracer Parkour');
+  near(gym, -23.4977, -46.6223);
+  const house = await first('rua doutor zuquim 859');
+  assert.equal(house.name, 'Rua Doutor Zuquim, 859');
+  near(house, -23.4977, -46.6221);
+  assert.match((await first('rua 25 de março 500')).area, /Sé, São Paulo/);
+  assert.equal(await first('xyzqwv'), undefined);
 });
