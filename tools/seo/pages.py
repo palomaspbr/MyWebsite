@@ -66,7 +66,7 @@ PAGES = [
          card=dict(kind='notebook', title='Treasure Island', text='A short, cozy 2D game full of riddles',
                    photos=['static/media/treasureisland/1.png'])),
     dict(path='/mediakit/', file='mediakit/index.html', lang='pt_BR', slug='mediakit',
-         title='Media Kit 2026 · Paloma Liz',
+         title='Media Kit 2027 · Paloma Liz',
          desc='Media kit de Paloma Liz, atleta de parkour da Seleção Brasileira e 11ª no mundo (SPL5 2026). '
               'Audiência, conteúdo, conquistas e contato para parcerias.',
          og_desc='Atleta de parkour da Seleção Brasileira · 11ª no mundo · 80,6 mil views em 30 dias.',

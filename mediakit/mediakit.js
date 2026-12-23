@@ -15,7 +15,7 @@
         'nav.journey': 'Journey',
         'nav.partners': 'Partners',
         'nav.contact': 'Contact',
-        'hero.kicker': 'Media Kit 2026 · Parkour Athlete',
+        'hero.kicker': 'Media Kit 2027 · Parkour Athlete',
         'hero.lead': 'Athlete on the <strong>Brazilian National Team</strong>, <strong>11th in the world</strong> at the SPL5 Parkour World Championships and a Mechatronics Engineering student at Poli USP (University of São Paulo).',
         'hero.badge1': '<i class="fa-solid fa-earth-americas" aria-hidden="true"></i> 11th in the World · Vancouver 2026',
         'hero.badge2': '<i class="fa-solid fa-flag" aria-hidden="true"></i> Brazilian National Team',
