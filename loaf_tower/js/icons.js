@@ -259,6 +259,14 @@
     box(ctx, o) {
       LT.Cats.drawCat(ctx, { type: 'box', pal: 'box', seed: 9, face: 'open', x: 0, y: 12, a: 0, scale: 0.5 }, 0, o.boil || 0);
     },
+    naps(ctx, o) {
+      // Cat Naps: a cat asleep on a purple cushion, with a little "z"
+      const b = o.boil || 0;
+      D.shape(ctx, D.roundRect(84, 30, 13, 3).map((p) => [p[0], p[1] + 30]), { fill: '#d0bfff', seed: 201, boil: b, lw: 4.5 });
+      LT.Cats.drawCat(ctx, { type: 'loaf', pal: 'gray', seed: 9, face: 'sleep', x: -4, y: 2, a: 0, scale: 0.6 }, 0, b);
+      D.text(ctx, 'z', 30, -30, { size: 30, seed: 202, boil: b, color: '#6b4fd8' });
+      D.text(ctx, 'z', 42, -46, { size: 20, seed: 203, boil: b, color: '#6b4fd8' });
+    },
   };
 
   function draw(ctx, name, x, y, size, o) {

@@ -5,7 +5,7 @@
    scores are saved; only players who choose a name are shown on the public leaderboard.
 
    Routes (JSON, same origin):
-     POST /loaf_tower/api/sync   {device, scores: {tower, merge, yarn, tiles, mahjong}, dex: [types], merge: {box, at}}
+     POST /loaf_tower/api/sync   {device, scores: {tower, merge, yarn, tiles, mahjong, naps}, dex: [types], merge: {box, at}}
                                  -> {profile}   (dex = Catdex, kept as a union; merge = the Purr Merge box in
                                  progress, the newest `at` wins; box null = cleared)
      POST /loaf_tower/api/signup {device, name, password}  create the account: name + password together (the only
@@ -26,7 +26,7 @@
 export const LOAF_PREFIX = '/loaf_tower/api';
 
 // best value per game; generous ceilings that only reject obviously impossible numbers
-const GAMES = { tower: 30000, merge: 5000000, yarn: 10000, tiles: 10000, mahjong: 10000 };
+const GAMES = { tower: 30000, merge: 5000000, yarn: 10000, tiles: 10000, mahjong: 10000, naps: 10000 };
 const DEVICE_RE = /^[A-Za-z0-9-]{16,64}$/;
 const MAX_NAME = 16;
 const TOP = 20;
@@ -403,13 +403,37 @@ async function handle(request, env, path) {
   throw new ApiError(404, 'Not found.');
 }
 
+// The Android app (android/ in the mobile-game workspace) runs the game from its own https origin and
+// calls this API cross-origin. Only that origin gets CORS headers; the website itself is same-origin.
+const APP_ORIGINS = new Set(['https://appassets.androidplatform.net']);
+function withCors(res, origin) {
+  if (!APP_ORIGINS.has(origin)) return res;
+  const r = new Response(res.body, res);
+  r.headers.set('access-control-allow-origin', origin);
+  r.headers.set('vary', 'Origin');
+  return r;
+}
+
 export async function handleLoaf(request, env) {
   const path = new URL(request.url).pathname.slice(LOAF_PREFIX.length) || '/';
+  const origin = request.headers.get('origin') || '';
+  if (request.method === 'OPTIONS') {
+    if (!APP_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+    return new Response(null, { status: 204, headers: {
+      'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST',
+      'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } });
+  }
   try {
-    return await handle(request, env, path);
+    // latest Android app version (loaf_tower/app/app.json, written by tools/build_apk.py): the app offers updates
+    if (path === '/app' && request.method === 'GET') {
+      let info = {};
+      try { const r = await env.ASSETS.fetch(new Request(new URL('/loaf_tower/app/app.json', request.url))); if (r.ok) info = await r.json(); } catch (_) { info = {}; }
+      return withCors(json(info), origin);
+    }
+    return withCors(await handle(request, env, path), origin);
   } catch (err) {
-    if (err instanceof ApiError) return json(err.code ? { error: err.message, code: err.code } : { error: err.message }, err.status);
+    if (err instanceof ApiError) return withCors(json(err.code ? { error: err.message, code: err.code } : { error: err.message }, err.status), origin);
     console.error(err);
-    return json({ error: 'Something went wrong on the server.' }, 500);
+    return withCors(json({ error: 'Something went wrong on the server.' }, 500), origin);
   }
 }

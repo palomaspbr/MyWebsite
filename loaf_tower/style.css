@@ -27,10 +27,12 @@
   --dash: rgba(43, 37, 32, 0.25);
   --dash-soft: rgba(43, 37, 32, 0.15);
   --pink-text: #c2255c;
+  --purple-text: #6741d9;
   --green-text: #2b8a3e;
   --yarn-bg: #ffdeeb;
   --merge-bg: #d0ebff;
   --tiles-bg: #d3f9d8;
+  --naps-bg: #e5dbff;
   --hl: #fff3bf;
   --logo: #2b2520;
   --logo-shadow: #ffd43b;
@@ -53,8 +55,8 @@
     --card: #161d2b; --shadow: #010409; --card-shadow: #010409;
     --veil: rgba(5, 8, 13, 0.6); --veil-strong: rgba(13, 17, 23, 0.9);
     --off-bg: #1d2537; --faint: #6e7891; --dash: #323b52; --dash-soft: #262e44;
-    --pink-text: #ff8fb1; --green-text: #7ee787;
-    --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --hl: rgba(150, 110, 255, 0.42);
+    --pink-text: #ff8fb1; --green-text: #7ee787; --purple-text: #b197fc;
+    --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --hl: rgba(150, 110, 255, 0.42);
     --logo: #d4c4ff; --logo-shadow: #7c4dff;
     --hint-bg: rgba(22, 29, 43, 0.94); --hint-border: rgba(240, 246, 252, 0.45);
     --veil-tut: rgba(5, 8, 13, 0.7); --lock-shadow: #010409; --lock-border: #323b52; --bar-bg: #1d2537; --btn-hi: #7c4dff; --dark-text: #ffffff;
@@ -67,8 +69,8 @@
   --card: #161d2b; --shadow: #010409; --card-shadow: #010409;
   --veil: rgba(5, 8, 13, 0.6); --veil-strong: rgba(13, 17, 23, 0.9);
   --off-bg: #1d2537; --faint: #6e7891; --dash: #323b52; --dash-soft: #262e44;
-  --pink-text: #ff8fb1; --green-text: #7ee787;
-  --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --hl: rgba(150, 110, 255, 0.42);
+  --pink-text: #ff8fb1; --green-text: #7ee787; --purple-text: #b197fc;
+  --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --hl: rgba(150, 110, 255, 0.42);
   --logo: #d4c4ff; --logo-shadow: #7c4dff;
   --hint-bg: rgba(22, 29, 43, 0.94); --hint-border: rgba(240, 246, 252, 0.45);
   --veil-tut: rgba(5, 8, 13, 0.7); --lock-shadow: #010409; --lock-border: #323b52; --bar-bg: #1d2537; --btn-hi: #7c4dff; --dark-text: #ffffff;
@@ -313,6 +315,15 @@ canvas#game {
 .btn.mode-btn.big { font-size: min(4.1vh, 7.2vw); }
 .btn.mode-btn.yarn, .btn.mode-btn.merge, .btn.mode-btn.tiles { font-size: min(3.6vh, 6.4vw); }
 .btn.mode-btn.tiles { background: var(--tiles-bg); }
+/* ---- 5 modes on the title (Cat Naps) ---- */
+#title { padding-top: 2.6vh; gap: 0.75vh; }
+#title .logo { font-size: min(8.4vh, 15vw); margin-bottom: 0.2vh; }
+#title .tag { margin-bottom: 0.3vh; }
+.btn.mode-btn.big { font-size: min(3.8vh, 6.8vw); }
+.btn.mode-btn.yarn, .btn.mode-btn.merge, .btn.mode-btn.tiles, .btn.mode-btn.naps { font-size: min(3.3vh, 6vw); }
+.btn.mode-btn.naps { background: var(--naps-bg); }
+#levels.naps .lvl.solved { background: var(--naps-bg); }
+#levels.naps #levels-grid h3 { color: var(--purple-text); }
 /* long lists: keep the close/menu button reachable without scrolling to the end */
 #dex .card > #btn-dex-close, #levels .card > .row:last-child { position: sticky; bottom: 0; z-index: 1; }
 #levels .card > .row:last-child { background: var(--card); width: 100%; bottom: -3vh; padding: 8px 0 3vh; margin-bottom: -3vh; }

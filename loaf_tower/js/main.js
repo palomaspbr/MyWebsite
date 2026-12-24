@@ -1,4 +1,4 @@
-/* Loaf Tower - app shell: title + 4 game modes (Tower, Yarn Lines, Purr Merge, Meow Match), input, loop,
+/* Loaf Tower - app shell: title + 5 game modes (Tower, Yarn Lines, Purr Merge, Meow Match, Cat Naps), input, loop,
    storage, Catdex and collapse clips. */
 (function () {
   'use strict';
@@ -27,6 +27,8 @@
   let tilePlaying = tileLevel;
   let mjLevel = lvlNum(store.get('mjLevel', 1));      // highest unlocked Meow Match (Mahjong rules) level
   let mjPlaying = mjLevel;
+  let napLevel = lvlNum(store.get('napLevel', 1));    // highest unlocked Cat Naps level
+  let napPlaying = napLevel;
   let tilesVariant = store.get('tilesVariant', 'tiles') === 'mahjong' ? 'mahjong' : 'tiles'; // last Meow Match mode
   const dex = new Set(store.get('dex', []));
   const audio = new LT.AudioEngine();
@@ -34,7 +36,7 @@
   audio.musicOn = store.get('musicOn', !wasMuted);
   audio.sfxOn = store.get('sfxOn', !wasMuted);
   const CALM = { keys: 1, bass: 1, mel: 1, drums: 0 };
-  const musicParts = (id) => (id === 'yarn' || id === 'tiles' || id === 'mahjong' ? CALM : null);
+  const musicParts = (id) => (id === 'yarn' || id === 'tiles' || id === 'mahjong' || id === 'naps' ? CALM : null);
 
   const stage = $('stage');
   const canvas = $('game');
@@ -79,6 +81,7 @@
     grant(LT.YarnGame.REWARDS, yarnLevel - 1);
     grant(LT.TileGame.REWARDS, tileLevel - 1);
     grant(LT.MahjongGame.REWARDS, mjLevel - 1);
+    grant(LT.NapsGame.REWARDS, napLevel - 1);
     if (added) store.set('dex', Array.from(dex));
   }
 
@@ -88,6 +91,7 @@
     document.querySelectorAll('.dex-count2').forEach((e) => (e.textContent = dexText()));
     $('sub-tower').textContent = best > 0 ? `${l.best} ${best} ${l.cm}` : l.subTower;
     $('sub-yarn').textContent = l.lvlShort(yarnLevel);
+    $('sub-naps').textContent = l.lvlShort(napLevel);
     $('sub-merge').textContent = mergeBest > 0 ? `${l.best} ${mergeBest}` : l.subMerge;
     $('sub-tiles').textContent = tilesVariant === 'mahjong' ? `${l.modeMahjongShort} · ${l.lvlShort(mjLevel)}` : l.lvlShort(tileLevel);
     // settings gear gets a small red X only when music and sound effects are both off
@@ -145,9 +149,10 @@
     merge: [['hand', 'tutMerge1'], ['ball', 'tutMerge2'], ['skull', 'tutMerge3']],
     tiles: [['hand', 'tutTiles1'], ['tiles', 'tutTiles2'], ['skull', 'tutTiles3']],
     mahjong: [['hand', 'tutMj1'], ['tiles', 'tutMj2'], ['bulb', 'tutMj3']],
+    naps: [['naps', 'tutNaps1'], ['check', 'tutNaps2', { on: true }], ['hand', 'tutNaps3']],
   };
-  const modeTitle = (id) => ({ tower: L().modeTower, yarn: L().modeYarn, merge: L().modeMerge, tiles: L().modeTiles, mahjong: L().modeMahjong })[id];
-  const TUT_ORDER = ['tower', 'yarn', 'merge', 'tiles', 'mahjong'];
+  const modeTitle = (id) => ({ tower: L().modeTower, yarn: L().modeYarn, merge: L().modeMerge, tiles: L().modeTiles, mahjong: L().modeMahjong, naps: L().modeNaps })[id];
+  const TUT_ORDER = ['tower', 'yarn', 'merge', 'tiles', 'mahjong', 'naps'];
   // How-to-play panel with a tab for every game; `id` is the game shown first (the current one).
   function openTutorial(id, switching) {
     const l = L();
@@ -230,6 +235,7 @@
     if (name === 'over' && current === 'tower') towerOver(data);
     if (name === 'over' && current === 'merge') mergeOver(data);
     if (name === 'won' && current === 'yarn') yarnWon(data);
+    if (name === 'won' && current === 'naps') napsWon(data);
     if (name === 'over' && (current === 'tiles' || current === 'mahjong')) tilesOver(data);
     if (name === 'won' && (current === 'tiles' || current === 'mahjong')) tilesWon(data);
     if (name === 'restart') restartCurrent();
@@ -240,6 +246,7 @@
     if (id === 'yarn') yarnPlaying = LT.clamp(level || yarnLevel, 1, yarnLevel);
     if (id === 'tiles') tilePlaying = LT.clamp(level || tileLevel, 1, tileLevel);
     if (id === 'mahjong') mjPlaying = LT.clamp(level || mjLevel, 1, mjLevel);
+    if (id === 'naps') napPlaying = LT.clamp(level || napLevel, 1, napLevel);
     if (id === 'tiles' || id === 'mahjong') { tilesVariant = id; store.set('tilesVariant', id); }
     mode = 'play';
     current = id;
@@ -248,6 +255,7 @@
     else if (id === 'yarn') game = new LT.YarnGame(Object.assign(common(), { level: yarnPlaying }));
     else if (id === 'tiles') game = new LT.TileGame(Object.assign(common(), { level: tilePlaying }));
     else if (id === 'mahjong') game = new LT.MahjongGame(Object.assign(common(), { level: mjPlaying }));
+    else if (id === 'naps') game = new LT.NapsGame(Object.assign(common(), { level: napPlaying }));
     else {
       game = new LT.MergeGame(Object.assign(common(), { best: mergeBest, save: store.get('mergeSave', null) })); // resume the box
       runBest0 = mergeBest;
@@ -255,11 +263,13 @@
     }
     const l = L();
     // Meow Match: the hint sits over the (still empty) tray instead of on the buttons or tiles
-    $('hint').style.top = id === 'tiles' ? ((Math.max(0, (viewH - LT.H) * 0.45) + 960) / viewH) * 100 + '%' : '';
-    $('hint').style.bottom = id === 'tiles' ? 'auto' : '';
+    // Cat Naps: in the gap between the level title and the board, clear of the buttons
+    const hintY = id === 'tiles' ? 960 : id === 'naps' ? 172 : 0;
+    $('hint').style.top = hintY ? ((Math.max(0, (viewH - LT.H) * 0.45) + hintY) / viewH) * 100 + '%' : '';
+    $('hint').style.bottom = hintY ? 'auto' : '';
     startedAt = performance.now();
     clearTimeout(startMode.hintT);
-    $('hint').textContent = id === 'tower' ? l.tapToDrop : id === 'yarn' ? l.hintYarn : id === 'tiles' ? l.hintTiles : id === 'mahjong' ? l.hintMahjong : l.hintMerge;
+    $('hint').textContent = id === 'tower' ? l.tapToDrop : id === 'yarn' ? l.hintYarn : id === 'tiles' ? l.hintTiles : id === 'mahjong' ? l.hintMahjong : id === 'naps' ? l.hintNaps : l.hintMerge;
     show('title', false);
     show('over', false);
     show('dex', false);
@@ -306,7 +316,7 @@
     $('over-height').textContent = o.line3 || '';
     $('btn-again').textContent = o.again;
     show('btn-clip', !!o.clip);
-    show('btn-over-levels', current === 'yarn' || current === 'tiles' || current === 'mahjong');
+    show('btn-over-levels', current === 'yarn' || current === 'tiles' || current === 'mahjong' || current === 'naps');
     updateTitle();
     show('over', true);
     show('btn-pause-sound', false);
@@ -376,6 +386,21 @@
     });
   }
 
+  function napsWon(sum) {
+    lastSummary = Object.assign({ mode: 'naps' }, sum);
+    napLevel = Math.max(napLevel, sum.level + 1);
+    store.set('napLevel', napLevel);
+    sendRecords();
+    const l = L();
+    openOver({
+      title: l.solved,
+      line1: l.solvedLine(sum.level),
+      line2: newCatsLine(sum.unlocked),
+      line3: l.hintsLine(sum.hints),
+      again: l.nextLevel,
+    });
+  }
+
   function tilesOver(sum) {
     lastSummary = Object.assign({ mode: current, won: false }, sum);
     const l = L();
@@ -405,6 +430,7 @@
 
   function again() {
     if (current === 'yarn') startMode('yarn', yarnPlaying + 1);
+    else if (current === 'naps') startMode('naps', napPlaying + 1);
     else if (current === 'tiles') startMode('tiles', lastSummary && lastSummary.mode === 'tiles' && lastSummary.won ? tilePlaying + 1 : tilePlaying);
     else if (current === 'mahjong') startMode('mahjong', lastSummary && lastSummary.mode === 'mahjong' && lastSummary.won ? mjPlaying + 1 : mjPlaying);
     else startMode(current);
@@ -414,9 +440,10 @@
   function openLevels(kind) {
     const mj = kind === 'mahjong';
     const tiles = kind === 'tiles' || mj;
+    const naps = kind === 'naps';
     const l = L();
-    const G = mj ? LT.MahjongGame : tiles ? LT.TileGame : LT.YarnGame;
-    const unlocked = mj ? mjLevel : tiles ? tileLevel : yarnLevel;
+    const G = mj ? LT.MahjongGame : tiles ? LT.TileGame : naps ? LT.NapsGame : LT.YarnGame;
+    const unlocked = mj ? mjLevel : tiles ? tileLevel : naps ? napLevel : yarnLevel;
     // Meow Match: Easy (tray) / Mahjong tabs
     show('levels-tabs', tiles);
     $('lv-tab-easy').classList.toggle('on', !mj);
@@ -425,10 +452,11 @@
     const groupName = (g, a, b) => (tiles ? l.layersGroup(g, a, b) : l.boardSize(g, a, b));
     const title = $('levels-title');
     title.innerHTML = '';
-    title.appendChild(LT.Icons.img(tiles ? 'tiles' : 'yarn'));
-    title.appendChild(document.createTextNode(' ' + (tiles ? l.modeTiles : l.modeYarn)));
+    title.appendChild(LT.Icons.img(tiles ? 'tiles' : naps ? 'naps' : 'yarn'));
+    title.appendChild(document.createTextNode(' ' + (tiles ? l.modeTiles : naps ? l.modeNaps : l.modeYarn)));
     $('levels-mode-desc').textContent = mj ? l.mjDesc : tiles ? l.easyDesc : '';
     $('levels').classList.toggle('tiles', tiles);
+    $('levels').classList.toggle('naps', naps);
     const grid = $('levels-grid');
     grid.innerHTML = '';
     const total = Math.max(60, Math.ceil(unlocked / 10) * 10 + 10);
@@ -463,7 +491,7 @@
           toast(l.levelLocked(unlocked));
           return;
         }
-        startMode(mj ? 'mahjong' : tiles ? 'tiles' : 'yarn', n);
+        startMode(kind === 'tiles' || mj || naps ? kind : 'yarn', n);
       };
       if (n === unlocked) currentTile = b;
       grid.appendChild(b);
@@ -481,11 +509,11 @@
   /* ---------- leaderboard ---------- */
   // best per game for the leaderboard (levels = how many are solved)
   const bests = () => ({
-    scores: { tower: best, merge: mergeBest, yarn: yarnLevel - 1, tiles: tileLevel - 1, mahjong: mjLevel - 1 },
+    scores: { tower: best, merge: mergeBest, yarn: yarnLevel - 1, tiles: tileLevel - 1, mahjong: mjLevel - 1, naps: napLevel - 1 },
     dex: Array.from(dex),
     merge: { box: store.get('mergeSave', null), at: store.get('mergeSaveAt', 0) },
   });
-  const BOARD_GAMES = ['tower', 'yarn', 'merge', 'tiles', 'mahjong'];
+  const BOARD_GAMES = ['tower', 'yarn', 'merge', 'tiles', 'mahjong', 'naps'];
   let boardGame = 'tower';
   function fmtScore(game, n) {
     const l = L();
@@ -612,6 +640,7 @@
       yarnLevel = v(s.yarn) + 1; store.set('yarnLevel', yarnLevel);
       tileLevel = v(s.tiles) + 1; store.set('tileLevel', tileLevel);
       mjLevel = v(s.mahjong) + 1; store.set('mjLevel', mjLevel);
+      napLevel = v(s.naps) + 1; store.set('napLevel', napLevel);
       LT.Board.ackReset(p.resetAt);
       catchUpRewards();
       updateTitle();
@@ -623,6 +652,7 @@
     yarnLevel = up(yarnLevel, (s.yarn || 0) + 1); store.set('yarnLevel', yarnLevel);
     tileLevel = up(tileLevel, (s.tiles || 0) + 1); store.set('tileLevel', tileLevel);
     mjLevel = up(mjLevel, (s.mahjong || 0) + 1); store.set('mjLevel', mjLevel);
+    napLevel = up(napLevel, (s.naps || 0) + 1); store.set('napLevel', napLevel);
     catchUpRewards();
     updateTitle();
   }
@@ -758,6 +788,7 @@
     const l = L();
     const s = lastSummary;
     const text = s.mode === 'yarn' ? l.yarnShare(s.level)
+      : s.mode === 'naps' ? l.napsShare(s.level)
       : s.mode === 'tiles' || s.mode === 'mahjong' ? (s.won ? l.tileShare(s.level) : l.tileStuck(s.level))
       : s.mode === 'merge' ? l.mergeShare(s.score, s.maxTier ? C.catLabel('m' + s.maxTier, lang) : 'cat')
       : l.shareText(s.cats, s.height);
@@ -799,7 +830,7 @@
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const [x, y] = toLogical(e);
     game.pointer('down', x, y);
-    if (current === 'yarn' || current === 'tiles' || current === 'mahjong') show('hint', false);
+    if (current === 'yarn' || current === 'tiles' || current === 'mahjong' || current === 'naps') show('hint', false);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!playing() || current === 'tower') return;
@@ -832,7 +863,7 @@
       else if (current === 'merge') game.drop();
     } else if (current === 'merge' && playing() && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
       game.aimX = LT.clamp(game.aimX + (e.code === 'ArrowLeft' ? -24 : 24), LT.MergeGame.BOX.l, LT.MergeGame.BOX.r);
-    } else if ((current === 'yarn' || current === 'tiles' || current === 'mahjong') && playing() && (e.code === 'KeyZ' || e.code === 'Backspace')) {
+    } else if ((current === 'yarn' || current === 'tiles' || current === 'mahjong' || current === 'naps') && playing() && (e.code === 'KeyZ' || e.code === 'Backspace')) {
       e.preventDefault();
       game.undo();
     } else if (e.code === 'Escape' && ['tutorial', 'dex', 'audio', 'levels', 'board'].some((id) => !$(id).classList.contains('hidden'))) {
@@ -862,6 +893,7 @@
 
   $('btn-play').onclick = () => startMode('tower');
   $('btn-yarn').onclick = () => openLevels('yarn');
+  $('btn-naps').onclick = () => openLevels('naps');
   $('btn-over-levels').onclick = () => openLevels(current);
   $('btn-levels-close').onclick = () => { if (mode === 'play') backToMenu(); else show('levels', false); };
   $('btn-merge').onclick = () => startMode('merge');
@@ -888,9 +920,9 @@
     LT.Board.sync(bests());
     await LT.Board.flush();
     LT.Board.logout();
-    best = 0; mergeBest = 0; yarnLevel = 1; tileLevel = 1; mjLevel = 1;
+    best = 0; mergeBest = 0; yarnLevel = 1; tileLevel = 1; mjLevel = 1; napLevel = 1;
     dex.clear();
-    [['best', 0], ['mergeBest', 0], ['yarnLevel', 1], ['tileLevel', 1], ['mjLevel', 1], ['dex', []], ['mergeSave', null], ['mergeSaveAt', 0]].forEach(([k, val]) => store.set(k, val));
+    [['best', 0], ['mergeBest', 0], ['yarnLevel', 1], ['tileLevel', 1], ['mjLevel', 1], ['napLevel', 1], ['dex', []], ['mergeSave', null], ['mergeSaveAt', 0]].forEach(([k, val]) => store.set(k, val));
     updateTitle();
     closeAccForm();
     toast(L().loggedOut);

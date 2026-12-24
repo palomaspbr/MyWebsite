@@ -53,6 +53,13 @@
     matcha: { fill: '#94d82d', foam: '#f4fce3', inner: PINK, kind: 'matcha' },
     sakura: { fill: '#ffe3ec', flower: '#f783ac', inner: '#ff8fab', kind: 'sakura' },
     imperial: { fill: '#7048e8', gold: '#fcc419', ear: '#5f3dc4', inner: '#d0bfff', kind: 'imperial', dark: true, eye: '#ffd43b' },
+    // Cat Naps exclusives (sleepy cats, drawn with the styles above in bedtime colours)
+    sleepy: { fill: '#c9c3e6', stripe: '#9d94c9', inner: PINK, kind: 'tabby' },
+    pajama: { fill: '#fdfcff', band: '#a5d8ff', inner: PINK, kind: 'bands' },
+    nightcap: { fill: '#ebe6dc', stripe: '#b5ab9b', hat: '#5c7cfa', hat2: '#3b5bdb', pom: '#fff3bf', inner: PINK, kind: 'beanie' },
+    quilt: { fill: '#fffaf0', squares: ['#ffc9c9', '#ffec99', '#c0eb75', '#a5d8ff', '#d0bfff', '#fcc2d7'], inner: PINK, kind: 'granny' },
+    dream: { fill: '#4c3f91', ear: '#3b2f78', inner: '#d0bfff', kind: 'galaxy', dark: true, eye: '#ffe066' },
+    moonlight: { fill: '#fff3bf', stripe: '#ffe066', ear: '#f6d860', inner: '#fffbe6', kind: 'gold' },
   };
   const COMMON_PALS = ['orange', 'gray', 'cream', 'white', 'black', 'calico', 'tuxedo', 'siamese'];
 
@@ -121,6 +128,20 @@
       label: { en: 'Rainbow Yarn Cat', pt: 'Gato Lã Arco-íris' }, desc: { en: 'Every color of yarn at once.', pt: 'Todas as cores de lã de uma vez.' } },
     y12: { shape: 'rr', w: 132, h: 72, r: 32, density: 1.4, face: [0, -4], fs: 1, paws: true, tail: 1, pal: 'cosmicyarn',
       label: { en: 'Cosmic Yarn Cat', pt: 'Gato Lã Cósmica' }, desc: { en: 'Knits constellations. A level 50 legend.', pt: 'Tricota constelações. Lenda do nível 50.' } },
+
+    /* ---- Cat Naps exclusives (unlocked by solving levels) ---- */
+    n1: { shape: 'rr', w: 118, h: 66, r: 28, density: 1.4, face: [0, -4], fs: 1, paws: true, tail: 1, pal: 'sleepy',
+      label: { en: 'Sleepyhead', pt: 'Dorminhoco' }, desc: { en: 'Naps between naps.', pt: 'Cochila entre um cochilo e outro.' } },
+    n2: { shape: 'rr', w: 160, h: 60, r: 28, density: 1.4, face: [44, -3], fs: 0.95, paws: true, tail: -1, pal: 'pajama',
+      label: { en: 'Pajama Cat', pt: 'Gato de Pijama' }, desc: { en: 'Dressed for bed since breakfast.', pt: 'De pijama desde o café da manhã.' } },
+    n3: { shape: 'rr', w: 118, h: 70, r: 30, density: 1.4, face: [0, -2], fs: 1, paws: true, tail: 1, pal: 'nightcap',
+      label: { en: 'Nightcap Cat', pt: 'Gato de Touca' }, desc: { en: 'Never sleeps without its hat.', pt: 'Não dorme sem a touquinha.' } },
+    n4: { shape: 'rr', w: 124, h: 80, r: 24, density: 1.4, face: [0, -6], fs: 1, paws: true, tail: 1, pal: 'quilt',
+      label: { en: 'Quilt Cat', pt: 'Gato Colcha' }, desc: { en: 'Made from every cushion it ever napped on.', pt: 'Feito de todas as almofadas onde já cochilou.' } },
+    n5: { shape: 'rr', w: 126, h: 68, r: 30, density: 1.4, face: [0, -4], fs: 1, paws: true, tail: 1, pal: 'dream',
+      label: { en: 'Dream Cat', pt: 'Gato Sonho' }, desc: { en: 'Dreams in color.', pt: 'Sonha colorido.' } },
+    n6: { shape: 'rr', w: 132, h: 72, r: 32, density: 1.4, face: [0, -4], fs: 1, paws: true, tail: 1, pal: 'moonlight',
+      label: { en: 'Moonlight Cat', pt: 'Gato Luar' }, desc: { en: 'Sleeps all day, glows all night. A level 50 legend.', pt: 'Dorme o dia todo, brilha a noite toda. Lenda do nível 50.' } },
 
     /* ---- Meow Match exclusives (unlocked by clearing levels) ---- */
     t1: { shape: 'rr', w: 104, h: 84, r: 14, density: 1.4, face: [0, -10], fs: 0.95, paws: true, pal: 'ivory',
@@ -192,6 +213,7 @@
     { id: 'merge', label: { en: 'Purr Merge', pt: 'Junta Gato' }, types: MERGE.map((_, i) => 'm' + (i + 1)) },
     { id: 'tiles', label: { en: 'Meow Match', pt: 'Combina Miau' }, types: ['t1', 't2', 't3', 't4', 't5', 't6'] },
     { id: 'mahjong', label: { en: 'Meow Mahjong', pt: 'Miau Mahjong' }, types: ['j1', 'j2', 'j3', 'j4', 'j5', 'j6'] },
+    { id: 'naps', label: { en: 'Cat Naps', pt: 'Soneca dos Gatos' }, types: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'] },
   ];
   const DEX_ORDER = DEX_SECTIONS.reduce((a, s) => a.concat(s.types), []);
   const SPECIAL = { box: 1, zoomies: 1, perfect: 1, cupcake: 1, pudim: 1, rainbow: 1, galaxy: 1 };
