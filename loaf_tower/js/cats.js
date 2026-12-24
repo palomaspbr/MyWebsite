@@ -60,6 +60,19 @@
     quilt: { fill: '#fffaf0', squares: ['#ffc9c9', '#ffec99', '#c0eb75', '#a5d8ff', '#d0bfff', '#fcc2d7'], inner: PINK, kind: 'granny' },
     dream: { fill: '#4c3f91', ear: '#3b2f78', inner: '#d0bfff', kind: 'galaxy', dark: true, eye: '#ffe066' },
     moonlight: { fill: '#fff3bf', stripe: '#ffe066', ear: '#f6d860', inner: '#fffbe6', kind: 'gold' },
+    // Cat Naps board cats (round nappers, not in the Catdex; see NAP_LOOKS)
+    gingerwhite: { fill: '#f4a65c', bib: '#fffdf7', paw: '#fffdf7', inner: PINK, kind: 'tux' },
+    bluewhite: { fill: '#93a7c4', bib: '#fffdf7', paw: '#fffdf7', inner: PINK, kind: 'tux' },
+    choco: { fill: '#8a5a44', inner: '#e0a08f', kind: 'solid', dark: true },
+    rosy: { fill: '#ffcfdc', inner: '#ff8fab', kind: 'solid' },
+    lilac: { fill: '#cfc0f2', stripe: '#a48fdc', inner: PINK, kind: 'tabby' },
+    tiger: { fill: '#b98d62', stripe: '#6f4a2e', paw: '#f3dfc4', inner: PINK, kind: 'tabby' },
+    calicospots: { fill: '#fffaf0', spots: '#f2a05a', spots2: '#4a414c', inner: PINK, kind: 'cow' },
+    cow: { fill: '#fffdf7', spots: '#4a414c', inner: PINK, kind: 'cow' },
+    tortie: { fill: '#54434a', spots: '#e08f45', paw: '#e08f45', inner: '#d98ea4', kind: 'cow', dark: true },
+    hoodgray: { fill: '#fffdf7', hood: '#a3a7ba', ear: '#a3a7ba', inner: PINK, kind: 'hood' },
+    hoodginger: { fill: '#fffdf7', hood: '#f2a860', ear: '#f2a860', inner: PINK, kind: 'hood' },
+    patch: { fill: '#fff3dc', spots: '#c98a55', inner: PINK, kind: 'eyepatch' },
   };
   const COMMON_PALS = ['orange', 'gray', 'cream', 'white', 'black', 'calico', 'tuxedo', 'siamese'];
 
@@ -206,6 +219,17 @@
       label: { en, pt }, desc: { en: den, pt: dpt },
     };
   });
+
+  /* ---- Cat Naps board cats: three round body shapes x many coats. A board never repeats a look. ---- */
+  const nap = (w, h, o) => Object.assign({ nap: true, shape: 'rr', w, h, r: h / 2, density: 1, face: [0, 3], fs: 0.95, ear: 21, earSpread: 25, paws: true, label: { en: 'Napper', pt: 'Dorminhoco' }, desc: { en: '', pt: '' } }, o);
+  TYPES.napball = nap(88, 82, { tail: 1 }); // ball
+  TYPES.napbun = nap(102, 80, { tail: -1 }); // wide bun
+  TYPES.nappuff = nap(94, 88, { ear: 16, earSpread: 27, face: [0, 1] }); // big puff, tiny ears
+  const NAP_LOOKS = [
+    ['napball', 'orange'], ['napbun', 'gray'], ['nappuff', 'white'], ['napball', 'black'], ['napbun', 'calicospots'], ['napball', 'tuxedo'],
+    ['nappuff', 'siamese'], ['napbun', 'cream'], ['nappuff', 'gingerwhite'], ['napball', 'bluewhite'], ['nappuff', 'choco'], ['napball', 'rosy'],
+    ['napbun', 'lilac'], ['nappuff', 'tiger'], ['napball', 'cow'], ['napbun', 'tortie'], ['napbun', 'hoodgray'], ['napball', 'hoodginger'], ['nappuff', 'patch'],
+  ].map(([type, pal]) => ({ type, pal }));
 
   const DEX_SECTIONS = [
     { id: 'tower', label: { en: 'Loaf Tower', pt: 'Torre de Gatos' }, types: ['loaf', 'long', 'kitten', 'chonk', 'box', 'zoomies', 'perfect', 'cupcake', 'pudim', 'rainbow', 'galaxy'] },
@@ -485,9 +509,21 @@
         const pts = D.ellipse(rnd.range(14, 26), rnd.range(12, 20), 12, rnd.range(-w / 2, w / 2), rnd.range(-h / 2, h / 2));
         D.fill(ctx, pts, { fill: P.patches[k % 2], seed: seed + k * 11, boil, amp: 2.5, off: [0, 0] });
       }
+    } else if (P.kind === 'cow') {
+      // big soft spots, always in the same well-spread places (never over the mouth)
+      [[-0.36, -0.34, 19, 15], [0.42, -0.06, 14, 19], [-0.3, 0.42, 17, 10], [0.12, -0.5, 10, 8]].forEach(([x, y, rx, ry], k) => {
+        D.fill(ctx, D.ellipse(rx, ry, 12, x * w, y * h), { fill: (k % 2 && P.spots2) || P.spots, seed: seed + k * 11, boil, amp: 2, off: [0, 0] });
+      });
+    } else if (P.kind === 'hood') {
+      // coloured hood parted over the nose, white face and belly
+      const m = [[-w / 2 - 6, -h / 2 - 6], [w / 2 + 6, -h / 2 - 6], [w / 2 + 6, fy + 3 * u], [fx + 22 * u, fy + 5 * u], [fx, fy - 20 * u], [fx - 22 * u, fy + 5 * u], [-w / 2 - 6, fy + 3 * u]];
+      D.fill(ctx, D.subdiv(m, 4, true), { fill: P.hood, seed: seed + 5, boil, amp: 1.2, off: [0, 0] });
+    } else if (P.kind === 'eyepatch') {
+      D.fill(ctx, D.ellipse(15 * u, 15 * u, 14, fx + 17 * u, fy - 3 * u), { fill: P.spots, seed: seed + 5, boil, amp: 1.6, off: [0, 0] });
+      D.fill(ctx, D.ellipse(17, 12, 12, -w * 0.42, h * 0.28), { fill: P.spots, seed: seed + 6, boil, amp: 1.6, off: [0, 0] });
     } else if (P.kind === 'tux') {
       D.fill(ctx, D.ellipse(24 * u, 26 * u, 14, fx, fy + h * 0.46), { fill: P.bib, seed: seed + 5, boil, off: [0, 0] });
-      D.fill(ctx, D.ellipse(14 * u, 9 * u, 12, fx, fy + 10 * u), { fill: P.bib, seed: seed + 6, boil, off: [0, 0] });
+      D.fill(ctx, D.ellipse((t.nap ? 11 : 14) * u, (t.nap ? 7.5 : 9) * u, 12, fx, fy + (t.nap ? 11 : 10) * u), { fill: P.bib, seed: seed + 6, boil, off: [0, 0] });
     } else if (P.kind === 'siamese') {
       ctx.save();
       ctx.globalAlpha = 0.8;
@@ -1197,5 +1233,5 @@
     ctx.restore();
   }
 
-  LT.Cats = { TYPES, PALS, COMMON_PALS, DEX_ORDER, DEX_SECTIONS, MERGE_TIERS: MERGE.length, SPECIAL, NAMES, createBody, drawCat, drawSilhouette, getPts, getOff, catLabel, catDesc };
+  LT.Cats = { TYPES, PALS, COMMON_PALS, NAP_LOOKS, DEX_ORDER, DEX_SECTIONS, MERGE_TIERS: MERGE.length, SPECIAL, NAMES, createBody, drawCat, drawSilhouette, getPts, getOff, catLabel, catDesc };
 })();

@@ -196,10 +196,10 @@
         { id: 'restart', x: 360, y: by2 + 86, w: 196, h: 80 },
         { id: 'hint', x: 574, y: by2 + 86, w: 196, h: 80 },
       ];
-      // one cat look per cushion
-      const pals = LT.Cats.COMMON_PALS;
+      // one cat look per cushion, all different on the same board
+      const looks = LT.Cats.NAP_LOOKS.slice();
       const R = LT.rng(this.level * 131 + 7);
-      this.catPal = [...Array(this.size).keys()].map(() => pals[Math.floor(R() * pals.length)]);
+      this.looks = [...Array(this.size).keys()].map(() => looks.splice(Math.floor(R() * looks.length), 1)[0]);
       this.conflicts = new Set();
       this.note = null; // the last hint's explanation: { text, outline: Set, cells: Set }, until the next change
     }
@@ -497,7 +497,6 @@
       if (this.note) this.drawNote(ctx, boil);
 
       // crosses and cats
-      const catW = LT.Cats.TYPES.loaf.w;
       for (let i = 0; i < this.N; i++) {
         const m = this.marks[i];
         if (m === EMPTY) continue;
@@ -517,13 +516,13 @@
           const won = this.state === 'won';
           const face = won ? 'happy' : bad ? 'worry' : 'sleep';
           const bob = won ? Math.sin(T * 9 + i) * cell * 0.04 : Math.sin(T * 1.6 + i) * cell * 0.012; // slow breathing
-          const sc = ((cell * 0.82) / catW) * pop;
-          D.fixed(() => LT.Cats.drawCat(ctx, { type: 'loaf', pal: this.catPal[this.region[i] % this.catPal.length], seed: 40 + i, face, x: cx, y: cy + cell * 0.08 + bob, a: bad ? Math.sin(T * 14) * 0.05 : 0, scale: sc }, T, boil));
+          const sc = (cell / 118) * pop; // the widest napper (102 + tail) fills its square, ears included
+          D.fixed(() => LT.Cats.drawCat(ctx, { ...this.looks[this.region[i] % this.looks.length], seed: 40 + i, face, x: cx, y: cy + cell * 0.07 + bob, a: bad ? Math.sin(T * 14) * 0.05 : 0, scale: sc }, T, boil));
           if (!won && !bad) { // a little "z" drifting up from napping cats
             const zt = (T * 0.5 + (i % 7) * 0.37) % 1;
             ctx.save();
             ctx.globalAlpha = Math.sin(zt * Math.PI) * 0.7;
-            D.text(ctx, 'z', cx + cell * 0.28 + zt * cell * 0.08, cy - cell * 0.22 - zt * cell * 0.22, { size: Math.max(14, cell * 0.2), seed: 900 + i, boil, color: '#6b4fd8' });
+            D.text(ctx, 'z', cx + cell * 0.38 + zt * cell * 0.06, cy - cell * 0.3 - zt * cell * 0.2, { size: Math.max(14, cell * 0.2), seed: 900 + i, boil, color: '#6b4fd8' });
             ctx.restore();
           }
         }
