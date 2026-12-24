@@ -518,6 +518,10 @@
     show('over', false);
     show('dex', false);
     show('levels', true);
+    // one-line title beside the X: shrink it when it doesn't fit (small phones, longer translations)
+    title.style.fontSize = '';
+    const room = title.parentNode.clientWidth - 80, wide = title.scrollWidth;
+    if (wide > room) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * room) / wide + 'px';
     // start at the top (heading visible); only scroll when the current level is below the fold
     const card = $('levels').querySelector('.card');
     card.scrollTop = 0;

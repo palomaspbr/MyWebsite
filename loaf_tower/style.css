@@ -334,9 +334,14 @@ canvas#game {
 #dex .card > #btn-dex-close, #levels .card > .row:last-child { position: sticky; bottom: 0; z-index: 1; }
 #levels .card > .row:last-child { background: var(--card); width: 100%; bottom: -3vh; padding: 8px 0 3vh; margin-bottom: -3vh; }
 #dex .card > #btn-dex-close { bottom: 1vh; box-shadow: 3px 4px 0 var(--shadow), 0 0 0 12px var(--card); }
-/* How to play + Main menu stay side by side, also on 320 px phones */
-#levels .card > .row:last-child { flex-wrap: nowrap; gap: min(12px, 2.5vw); }
-#levels .card > .row:last-child .btn { padding: 0.2em min(1em, 2.6vw); white-space: nowrap; }
+/* title + X (back to the main menu): stay at the top while the levels scroll underneath */
+#levels .lv-head { position: sticky; top: -3vh; z-index: 2; width: 100%; box-sizing: border-box; margin-top: -3vh; padding: 3vh 40px 4px; background: var(--card); }
+#levels .lv-head h2 { white-space: nowrap; }
+/* tilted level buttons stick out a little: cover the sides of both fixed strips too */
+#levels .lv-head, #levels .card > .row:last-child { box-shadow: 10px 0 0 var(--card), -10px 0 0 var(--card); }
+.x-btn { position: absolute; top: max(8px, 1.6vh); right: -6px; width: 46px; height: 46px; padding: 9px; box-sizing: border-box; border: 0; background: none; cursor: pointer; transition: transform 0.08s; }
+.x-btn:active { transform: scale(0.88); }
+.x-btn img { display: block; width: 100%; height: 100%; }
 /* Meow Match level menu: green instead of yarn pink */
 #levels.tiles .lvl.solved { background: var(--tiles-bg); }
 #levels.tiles #levels-grid h3 { color: var(--green-text); }

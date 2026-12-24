@@ -185,6 +185,12 @@
       D.line(ctx, [[17, 0], [17, 9]], { seed: 105, boil: b, lw: 4, passes: 1 });
       D.line(ctx, [[32, 5], [32, 12]], { seed: 106, boil: b, lw: 4, passes: 1 });
     },
+    close(ctx, o) {
+      // X that closes a panel (ink coloured, so it follows light / dark)
+      const b = o.boil;
+      D.line(ctx, [[-32, -34], [2, 1], [34, 33]], { seed: 141, boil: b, lw: 13 });
+      D.line(ctx, [[33, -33], [-1, 2], [-33, 34]], { seed: 142, boil: b, lw: 13 });
+    },
     shuffle(ctx, o) {
       // two crossing arrows
       const b = o.boil;
