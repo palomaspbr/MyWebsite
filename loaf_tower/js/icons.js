@@ -13,6 +13,18 @@
     return pts;
   };
   const poly = (pts, k) => D.subdiv(pts, k || 3, true);
+  // closed smooth curve through the points (Catmull-Rom), k steps between each pair
+  const smooth = (p, k) => {
+    const n = p.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = p[(i + n - 1) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+      for (let j = 0; j < k; j++) {
+        const t = j / k;
+        out.push([0, 1].map((q) => 0.5 * (2 * p1[q] + (p2[q] - p0[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t * t + (3 * p1[q] - p0[q] - 3 * p2[q] + p3[q]) * t * t * t)));
+      }
+    }
+    return out;
+  };
   const strike = (ctx, b) => {
     D.line(ctx, [[-40, 40], [40, -40]], { seed: 91, boil: b, lw: 9, ink: LT.PAL.card, passes: 1 });
     D.line(ctx, [[-40, 40], [40, -40]], { seed: 92, boil: b, lw: 6, ink: RED });
@@ -156,16 +168,22 @@
       D.line(ctx, [[22, 26], [36, 38], [46, 30]], { seed: 93, boil: b, lw: 4, ink: '#c2255c', passes: 1 });
     },
     hand(ctx, o) {
-      // pointing hand, fingertip at the top centre (0, -46)
-      const b = o.boil, skin = '#ffe0c2';
-      // index finger up on the LEFT edge of the fist, three folded fingers to its right, thumb in front
-      D.shape(ctx, D.roundRect(19, 56, 9, 4).map((p) => [p[0], p[1] - 18]), { fill: skin, seed: 102, boil: b, lw: 5 });
-      D.shape(ctx, D.roundRect(56, 46, 18, 4).map((p) => [p[0] + 20, p[1] + 24]), { fill: skin, seed: 101, boil: b, lw: 5 });
-      for (let k = 0; k < 3; k++) {
-        D.shape(ctx, D.ellipse(8.5, 9, 10, 17 + k * 14, 3), { fill: skin, seed: 103 + k, boil: b, lw: 3.6 });
+      // chubby hand tapping with the index finger: tap rays, sleeve, one smooth outline, soft knuckles
+      const b = o.boil;
+      for (const a of [-2.45, -1.57, -0.69]) {
+        const ray = (r) => [-9 + Math.cos(a) * r, -20 + Math.sin(a) * r];
+        D.line(ctx, [ray(17), ray(27)], { seed: 110 + a, boil: b, lw: 5, ink: '#f08c00', passes: 1 });
       }
-      D.shape(ctx, D.roundRect(30, 15, 7, 3).map((p) => [p[0] + 14, p[1] + 26]), { fill: '#ffd3ad', seed: 107, boil: b, lw: 3.8 });
-      D.line(ctx, [[-5, -38], [5, -38]], { seed: 108, boil: b, lw: 3, passes: 1 });
+      D.shape(ctx, D.roundRect(42, 18, 7, 3).map((p) => [p[0] + 9, p[1] + 39]), { fill: '#b197fc', seed: 109, boil: b, lw: 4.5 });
+      D.shape(ctx, smooth([
+        [-19, 4], [-19, -14], [-16, -24], [-9, -28], [-2, -24], [1, -14], [1, -5], // index finger
+        [8, -9], [15, -5], [17, -1], [24, -4], [30, 0], [32, 4], [38, 4], [42, 10], // folded fingers
+        [41, 21], [35, 31], [24, 36], [6, 36], [-8, 33], [-19, 26], // palm
+        [-30, 17], [-38, 8], [-36, 0], [-28, 0], // thumb
+      ], 3), { fill: '#ffdcbc', seed: 102, boil: b, lw: 5, amp: 0.35 });
+      D.line(ctx, [[1, -4], [1, 8]], { seed: 104, boil: b, lw: 4, passes: 1 });
+      D.line(ctx, [[17, 0], [17, 9]], { seed: 105, boil: b, lw: 4, passes: 1 });
+      D.line(ctx, [[32, 5], [32, 12]], { seed: 106, boil: b, lw: 4, passes: 1 });
     },
     shuffle(ctx, o) {
       // two crossing arrows
