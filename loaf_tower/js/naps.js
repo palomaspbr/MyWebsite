@@ -1,6 +1,7 @@
 /* Cat Naps: every coloured cushion gets exactly one napping cat. One cat per row, one per column,
-   and cats never touch, not even diagonally. Tap a square to cross it out, tap again for a cat,
-   once more to clear it; drag across squares to cross out (or erase crosses) in one go.
+   and cats never touch, not even diagonally. Pick a tool under the board (cat or X), then tap an empty
+   square to put it there; tapping a cat or an X erases it. With the X tool, dragging marks many squares
+   (a drag that starts on an X erases X's instead).
    Levels come from js/naps_levels.js (made by tools/naps/gen.mjs: one solution each, solvable by
    logic alone). Past the last one they repeat rotated / mirrored with shuffled colours. */
 (function () {
@@ -77,15 +78,20 @@
       this.flashAt = new Float32Array(this.N).fill(-9); // hint flashes
       this.drag = null;
       this.undoStack = [];
-      this.cell = Math.floor(Math.min(672 / this.size, 112));
+      this.cell = Math.floor(Math.min(640 / this.size, 112));
       this.boardW = this.cell * this.size;
       this.bx = 360 - this.boardW / 2;
-      this.by = 640 - this.boardW / 2;
+      this.by = 610 - this.boardW / 2;
       const by2 = this.by + this.boardW;
+      // tools (what a tap on an empty square puts there), then the actions row
+      this.tool = 'cat';
+      try { if (JSON.parse(localStorage.getItem('lt.napsTool')) === 'cross') this.tool = 'cross'; } catch (e) { /* ignore */ }
       this.buttons = [
-        { id: 'undo', x: 146, y: by2 + 86, w: 196, h: 80 },
-        { id: 'restart', x: 360, y: by2 + 86, w: 196, h: 80 },
-        { id: 'hint', x: 574, y: by2 + 86, w: 196, h: 80 },
+        { id: 'tool-cat', x: 360 - 116, y: by2 + 78, w: 220, h: 84, tool: 'cat' },
+        { id: 'tool-cross', x: 360 + 116, y: by2 + 78, w: 220, h: 84, tool: 'cross' },
+        { id: 'undo', x: 146, y: by2 + 172, w: 196, h: 70 },
+        { id: 'restart', x: 360, y: by2 + 172, w: 196, h: 70 },
+        { id: 'hint', x: 574, y: by2 + 172, w: 196, h: 70 },
       ];
       // one cat look per cushion
       const pals = LT.Cats.COMMON_PALS;
@@ -137,9 +143,9 @@
           const c = this.cellAt(x0 + ((x - x0) * s) / steps, y0 + ((y - y0) * s) / steps);
           if (c < 0 || (c === d.start && !d.mode)) continue;
           if (!d.mode) {
-            // the finger left the first square: this is a swipe. Starting on a cross erases crosses,
-            // anywhere else paints them (cats are never touched by a swipe).
-            d.mode = d.startMark === CROSS ? 'erase' : 'paint';
+            // the finger left the first square: this is a swipe. Starting on an X erases X's; starting on an
+            // empty square with the X tool paints X's; anything else does nothing (cats only change by tapping).
+            d.mode = d.startMark === CROSS ? 'erase' : d.startMark === EMPTY && this.tool === 'cross' ? 'paint' : 'none';
             this.swipe(d, d.start);
           }
           this.swipe(d, c);
@@ -162,7 +168,7 @@
     }
     tap(c, before) {
       const m = this.marks[c];
-      this.marks[c] = m === EMPTY ? CROSS : m === CROSS ? CAT : EMPTY;
+      this.marks[c] = m !== EMPTY ? EMPTY : this.tool === 'cat' ? CAT : CROSS; // a mark is erased, an empty square gets the tool
       this.popAt[c] = this.t;
       this.pushUndo(before);
       this.moves++;
@@ -201,6 +207,12 @@
     button(id) {
       this.drag = null;
       this.pressT = { id, t: this.t };
+      if (id === 'tool-cat' || id === 'tool-cross') {
+        this.tool = id === 'tool-cat' ? 'cat' : 'cross';
+        try { localStorage.setItem('lt.napsTool', JSON.stringify(this.tool)); } catch (e) { /* ignore */ }
+        this.sfx(this.tool === 'cat' ? 'mrrp' : 'tap', { pitch: this.tool === 'cat' ? 1.2 : 1.5, vol: 0.4 });
+        return;
+      }
       if (id === 'undo') {
         if (!this.undo()) this.sfx('tap', { pitch: 0.7 });
         return;
@@ -383,6 +395,7 @@
 
       // buttons
       for (const b of this.buttons) {
+        if (b.tool) { this.drawTool(ctx, b, T, boil); continue; }
         const off = b.id === 'undo' && !this.canUndo();
         const pressed = this.pressT && this.pressT.id === b.id && this.t - this.pressT.t < 0.12;
         ctx.save();
@@ -391,9 +404,9 @@
         const pts = D.roundRect(b.w, b.h, 16, 3).map((q) => [q[0] + b.x, q[1] + b.y]);
         D.shape(ctx, pts, { fill: b.id === 'hint' ? LT.PAL.btn : LT.PAL.card, seed: 950 + b.x, boil, lw: 3 });
         const label = L[b.id];
-        const iw = 40, gap = 6;
-        ctx.font = `34px ${LT.FONT_TITLE}`;
-        const size = Math.min(34, (34 * (b.w - 26 - iw - gap)) / ctx.measureText(label).width);
+        const iw = 36, gap = 6;
+        ctx.font = `32px ${LT.FONT_TITLE}`;
+        const size = Math.min(32, (32 * (b.w - 26 - iw - gap)) / ctx.measureText(label).width);
         ctx.font = `${size}px ${LT.FONT_TITLE}`;
         const tw = ctx.measureText(label).width;
         const x0 = b.x - (iw + gap + tw) / 2;
@@ -416,6 +429,32 @@
       ctx.restore();
     }
   }
+
+  // a tool button: the selected one is yellow and pressed in, the other one is plain
+  NapsGame.prototype.drawTool = function (ctx, b, T, boil) {
+    const on = this.tool === b.tool, L = this.L;
+    ctx.save();
+    ctx.translate(on ? 2 : 0, on ? 3 : 0);
+    const pts = D.roundRect(b.w, b.h, 18, 3).map((q) => [q[0] + b.x, q[1] + b.y]);
+    if (!on) D.fill(ctx, pts.map((q) => [q[0] + 3, q[1] + 4]), { fill: `rgba(${LT.PAL.inkRGB},0.85)`, seed: 970 + b.x, boil, amp: 1 });
+    D.shape(ctx, pts, { fill: on ? LT.PAL.btn : LT.PAL.card, seed: 975 + b.x, boil, lw: on ? 4 : 3 });
+    const label = b.tool === 'cat' ? L.napsToolCat : L.napsToolX;
+    const iw = 58, gap = 10;
+    ctx.font = `38px ${LT.FONT_TITLE}`;
+    const tw = ctx.measureText(label).width;
+    const x0 = b.x - (iw + gap + tw) / 2;
+    const ink = on ? D.INK_DARK : undefined; // text on yellow stays dark in dark mode
+    if (b.tool === 'cat') {
+      D.fixed(() => LT.Cats.drawCat(ctx, { type: 'loaf', pal: 'orange', seed: 77, face: 'sleep', x: x0 + iw / 2, y: b.y + 4, a: 0, scale: iw / LT.Cats.TYPES.loaf.w }, T, boil));
+    } else {
+      const s = 15, cx = x0 + iw / 2, cy = b.y + 1;
+      const col = on ? '#5c5248' : (LT.Theme.dark ? '#9aa3b5' : '#8a7f74');
+      D.line(ctx, [[cx - s, cy - s], [cx + s, cy + s]], { seed: 981, boil, lw: 5, ink: col, passes: 1 });
+      D.line(ctx, [[cx + s, cy - s], [cx - s, cy + s]], { seed: 982, boil, lw: 5, ink: col, passes: 1 });
+    }
+    D.text(ctx, label, x0 + iw + gap, b.y + 2, Object.assign({ size: 38, seed: 985 + b.x, boil, align: 'left' }, ink ? { color: ink } : {}));
+    ctx.restore();
+  };
 
   NapsGame.levelSpec = levelSpec;
   NapsGame.levelData = levelData;

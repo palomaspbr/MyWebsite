@@ -259,6 +259,15 @@
     box(ctx, o) {
       LT.Cats.drawCat(ctx, { type: 'box', pal: 'box', seed: 9, face: 'open', x: 0, y: 12, a: 0, scale: 0.5 }, 0, o.boil || 0);
     },
+    phone(ctx, o) {
+      // a phone with a little cat on screen (Android app)
+      const b = o.boil || 0;
+      D.shape(ctx, D.roundRect(52, 88, 12, 3), { fill: '#3e3946', seed: 211, boil: b, lw: 4.5 });
+      D.shape(ctx, D.roundRect(40, 64, 6, 2).map((p) => [p[0], p[1] - 4]), { fill: '#fff3bf', seed: 212, boil: b, lw: 3 });
+      LT.Cats.drawCat(ctx, { type: 'loaf', pal: 'orange', seed: 9, face: 'happy', x: 0, y: -2, a: 0, scale: 0.3 }, 0, b);
+      ctx.fillStyle = '#fffdf5';
+      ctx.beginPath(); ctx.arc(0, 36, 3.5, 0, Math.PI * 2); ctx.fill();
+    },
     naps(ctx, o) {
       // Cat Naps: a cat asleep on a purple cushion, with a little "z"
       const b = o.boil || 0;

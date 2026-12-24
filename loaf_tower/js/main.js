@@ -264,7 +264,7 @@
     const l = L();
     // Meow Match: the hint sits over the (still empty) tray instead of on the buttons or tiles
     // Cat Naps: in the gap between the level title and the board, clear of the buttons
-    const hintY = id === 'tiles' ? 960 : id === 'naps' ? 172 : 0;
+    const hintY = id === 'tiles' ? 960 : id === 'naps' ? 158 : 0;
     $('hint').style.top = hintY ? ((Math.max(0, (viewH - LT.H) * 0.45) + hintY) / viewH) * 100 + '%' : '';
     $('hint').style.bottom = hintY ? 'auto' : '';
     startedAt = performance.now();
@@ -284,8 +284,26 @@
   }
 
   // Back to the title screen (with the self-playing demo tower behind it).
+  // A level counts as solved the moment it is solved. The "Purrfect!" panel (which used to save it) only
+  // opens 1.5-5 s later, after the confetti and new-cat banners; going to the menu or closing the app in
+  // between used to lose the level.
+  function saveSolved() {
+    if (mode !== 'play' || !game || game.state !== 'won' || game.progressSaved || !Number.isInteger(game.level)) return;
+    const next = game.level + 1;
+    if (current === 'yarn') { yarnLevel = Math.max(yarnLevel, next); store.set('yarnLevel', yarnLevel); }
+    else if (current === 'tiles') { tileLevel = Math.max(tileLevel, next); store.set('tileLevel', tileLevel); }
+    else if (current === 'mahjong') { mjLevel = Math.max(mjLevel, next); store.set('mjLevel', mjLevel); }
+    else if (current === 'naps') { napLevel = Math.max(napLevel, next); store.set('napLevel', napLevel); }
+    else return;
+    game.progressSaved = true;
+    store.set('dex', Array.from(dex)); // the level's reward cat was added to the Catdex at the same moment
+    LT.Board.sync(bests());
+    updateTitle();
+  }
+
   function backToMenu() {
     if (clipBusy) return;
+    saveSolved();
     // leaving mid-run still keeps your record
     if (mode === 'play' && game) {
       if (current === 'tower' && Math.round(game.bestRun || 0) > best) { best = Math.round(game.bestRun); store.set('best', best); }
@@ -961,7 +979,7 @@
     updateTitle();
   };
 
-  const leaving = () => { saveMerge(); liveRecord(Infinity); LT.Board.sync(bests()); LT.Board.flush(); };
+  const leaving = () => { saveSolved(); saveMerge(); liveRecord(Infinity); LT.Board.sync(bests()); LT.Board.flush(); };
   window.addEventListener('pagehide', leaving);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) leaving();
@@ -989,6 +1007,7 @@
       }
       if (n >= 5) acc = 0;
     }
+    saveSolved();
     liveRecord(now);
     if (game) {
       if (current === 'tower') { const sn = game.snapshot(false); sn.hudRestart = mode === 'play'; LT.Render.draw(ctx, sn, { scale, viewH, hud: mode === 'play' }); }
@@ -1029,11 +1048,63 @@
     requestAnimationFrame(frame);
   }
 
+  /* ---------- Android app ---------- */
+  // Website: "Get the Android app" (not on iPhone/iPad), once loaf_tower/app/app.json is published.
+  // Inside the app (window.LT_APP, js/app_config.js): the button only shows when a newer version is out.
+  const APP = window.LT_APP || null;
+  let appInfo = null;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function androidUI() {
+    const l = L(), btn = $('btn-android');
+    const newer = APP ? appInfo && appInfo.version > APP.version : !!appInfo;
+    btn.classList.toggle('hidden', !newer || isIOS);
+    btn.classList.toggle('update', !!APP);
+    $('android-label').textContent = APP ? l.androidUpdate : l.androidBtn;
+    $('android-title').textContent = l.androidTitle;
+    $('android-line1').textContent = APP && appInfo ? l.androidUpdLine(appInfo.versionName) : l.androidLine1;
+    $('android-line2').textContent = l.androidLine2;
+    const mb = appInfo ? (appInfo.size / 1e6).toFixed(1) : '?';
+    $('btn-android-get').textContent = l.androidGet(mb);
+  }
+  async function checkApp() {
+    try {
+      if (APP) appInfo = await LT.Board.appInfo();
+      else { const r = await fetch('app/app.json', { cache: 'no-store' }); appInfo = r.ok ? await r.json() : null; }
+    } catch (e) { appInfo = null; }
+    if (!appInfo || !Number.isInteger(appInfo.version)) appInfo = null;
+    androidUI();
+  }
+  $('btn-android').onclick = () => { androidUI(); show('android', true); };
+  $('btn-android-close').onclick = () => show('android', false);
+  $('btn-android-get').onclick = (e) => {
+    if (!APP) return; // website: the link downloads the APK
+    e.preventDefault(); // app: the download happens in the phone's browser
+    if (window.LoafAndroid) window.LoafAndroid.openUrl(APP.site + 'app/loaf-tower.apk');
+  };
+  setTimeout(checkApp, 1500);
+  if (APP) {
+    document.documentElement.classList.add('in-app');
+    APP.pause = () => { leaving(); paused = true; if (audio.ctx) audio.ctx.suspend(); };
+    APP.resume = () => { paused = false; if (audio.ctx) audio.ctx.resume(); LT.Board.flush(); checkApp(); };
+    // Android back: close the top panel / leave the game for the menu; on the bare menu, leave the app
+    APP.back = () => {
+      if (!$('android').classList.contains('hidden')) { show('android', false); return 'ok'; }
+      const open = ['tutorial', 'dex', 'audio', 'levels', 'board', 'over', 'clip'].some((id) => !$(id).classList.contains('hidden'));
+      if (mode === 'title' && !open) return 'exit';
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' }));
+      return 'ok';
+    };
+    // status / navigation bar colours follow the game's light / dark theme
+    const bars = () => { if (window.LoafAndroid) window.LoafAndroid.setDark(!!LT.Theme.dark); };
+    bars();
+    if (window.SiteTheme) window.SiteTheme.onChange(() => setTimeout(bars, 0));
+  }
+
   // Expose for debugging / automated tests.
   LT.app = {
     get game() { return game; }, get mode() { return mode; }, get current() { return current; },
     startMode, startPlay: () => startMode('tower'), backToMenu, get history() { return history; },
-    toLogical, get viewH() { return viewH; },
+    toLogical, get viewH() { return viewH; }, checkApp,
   };
   boot();
 })();

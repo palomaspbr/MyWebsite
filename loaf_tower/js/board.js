@@ -4,7 +4,9 @@
 (function () {
   'use strict';
   const LT = window.LT;
-  const API = '/loaf_tower/api';
+  // Android app (js/app_config.js): the game runs from the APK, the API stays on the website
+  const APP = window.LT_APP || null;
+  const API = (APP && APP.api) || '/loaf_tower/api';
   const KEY = 'lt.device', PKEY = 'lt.boardProfile', RKEY = 'lt.resetSeen';
   const TIMEOUT = 6000;
   const ls = {
@@ -35,7 +37,8 @@
     return j;
   }
   // keepalive: a sync sent while the tab is closing still reaches the server
-  const post = (path, data) => call(path, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  // (in the app: text/plain = a "simple" cross-origin request, no preflight; the server parses JSON anyway)
+  const post = (path, data) => call(path, { method: 'POST', keepalive: true, headers: { 'content-type': APP ? 'text/plain' : 'application/json' }, body: JSON.stringify(data) });
 
   let profile = ls.get(PKEY); // last known profile (shown while offline)
   let pending = null, timer = null, lastSent = null;
@@ -59,7 +62,8 @@
     const merge = data.merge && data.merge.at ? data.merge : null;
     const sig = JSON.stringify([scores, dex.length, merge && merge.at, resetSeen()]);
     if ((!Object.keys(scores).length && !dex.length && !merge) || sig === lastSent) return profile; // nothing new to send
-    try { keep((await post('/sync', { device: deviceId(), scores, dex, merge, resetSeen: resetSeen() })).profile); lastSent = sig; } catch (e) { /* offline: next time */ }
+    try { keep((await post('/sync', { device: deviceId(), scores, dex, merge, resetSeen: resetSeen() })).profile); lastSent = sig; }
+    catch (e) { if (!pending) pending = data; } // offline: kept, sent again when the connection is back
     return profile;
   }
   // Admin score fixes: the server sends resetAt; once this device has adopted those exact values it says so
@@ -99,5 +103,9 @@
     deviceId();
   }
 
-  LT.Board = { deviceId, sync, flush, setName, board, login, signup, setPassword, resetSeen, ackReset, logout, get profile() { return profile; } };
+  window.addEventListener('online', () => { if (pending) flush(); });
+  // latest Android app (server reads loaf_tower/app/app.json); null when offline / not published
+  const appInfo = () => call('/app').catch(() => null);
+
+  LT.Board = { appInfo, deviceId, sync, flush, setName, board, login, signup, setPassword, resetSeen, ackReset, logout, get profile() { return profile; } };
 })();
