@@ -77,14 +77,31 @@
       androidLine2: 'After the download, open the file. Android may ask you to allow installing apps from your browser.',
       androidUpdLine: (v) => `Version ${v} is out. Download it and install it over this one: your records stay.`,
       androidGet: (mb) => `Download (${mb} MB)`,
-      modeNaps: 'Cat Naps', hintNaps: 'pick cat or X, then tap squares • tap again to erase',
-      napsToolCat: 'cat', napsToolX: 'X',
+      modeNaps: 'Cat Naps', hintNaps: 'tap for X • double tap for a cat • drag for many X',
+      napsWhy: (() => { // why a hint does what it does; kind: g = cushion, r = row, c = column
+        const unit = (k, i) => (k === 'g' ? 'the outlined cushion' : `${k === 'r' ? 'row' : 'column'} ${i}`);
+        const cap = (t) => t[0].toUpperCase() + t.slice(1);
+        const lines = (k, a) => `${k === 'r' ? 'row' : 'column'}${a.length > 1 ? 's' : ''} ${a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' : ''}${a[a.length - 1]}`;
+        return {
+          only: (k, i) => cap(`${unit(k, i)} has only one free square left, so its cat naps there.`),
+          starve: (k, i, m) => `A cat on ${m > 1 ? 'any of the new X squares' : 'the new X square'} would leave ${unit(k, i)} with no room.`,
+          later: 'A cat on the new X square would leave another cat with no room a few steps later.',
+          cushionsIn: (m, k, a) => (m === 1 ? `The outlined cushion's cat has to be in ${lines(k, a)}, so the rest of that ${k === 'r' ? 'row' : 'column'} is out.`
+            : `The ${m} outlined cushions fill ${lines(k, a)}, so other cushions can't use those ${k === 'r' ? 'rows' : 'columns'}.`),
+          linesIn: (k, a) => (a.length === 1 ? `All free squares in ${lines(k, a)} are on one cushion, so the rest of that cushion is out.`
+            : `${cap(lines(k, a))} only have room on the same ${a.length} cushions, so the rest of those cushions is out.`),
+          clash: 'This cat was touching another cat, or sharing its row, column or cushion.',
+          wrongCat: (k, i) => `A cat there would leave ${unit(k, i)} with no room, so it moved out.`,
+          wrongCatLater: "That cat was in the wrong spot: the others would run out of room later.",
+          wrongX: "That X was a mistake: this square isn't ruled out.",
+        };
+      })(),
       napsShare: (n) => `I solved level ${n} of Cat Naps 😴🐱 Can you?`,
-      napsCount: (k, n) => `${k} of ${n} cats napping`,
+      napsCount: (k, n) => `${k} of ${n} cats napping`, napsNoHints: 'No hints left on this level. You can do it!',
       hintsLine: (h) => (h ? `${h} ${h === 1 ? 'hint' : 'hints'}` : 'no hints!'),
       tutNaps1: 'Put one napping cat on every colored cushion.',
       tutNaps2: 'Only one cat per row and per column, and cats never touch, not even at the corners.',
-      tutNaps3: 'Pick the cat or the X button, then tap a square to put it there. Tap a cat or an X to erase it. With X, drag to mark many squares.',
+      tutNaps3: 'Tap a square for an X, double tap for a cat. Tap a cat or an X to erase it. Drag to mark many X.',
       mergeShare: (s, n) => `I scored ${s} in Purr Merge and made a ${n} 🐱 Beat that!`,
       undo: 'undo', levels: 'Levels', levelsSub: (n, t) => `${n} of ${t} solved`, levelLocked: (n) => `Solve level ${n} first`,
       boardSize: (s, a, b) => `${s}×${s} · levels ${a}–${b}`, rewardCat: 'unlocks a cat',
@@ -153,14 +170,30 @@
       androidLine2: 'Depois de baixar, abra o arquivo. O Android pode pedir para permitir instalar apps pelo navegador.',
       androidUpdLine: (v) => `Saiu a versão ${v}. Baixe e instale por cima desta: seus recordes continuam.`,
       androidGet: (mb) => `Baixar (${mb} MB)`,
-      modeNaps: 'Soneca dos Gatos', hintNaps: 'escolha gato ou X e toque nos quadrados • toque de novo para apagar',
-      napsToolCat: 'gato', napsToolX: 'X',
+      modeNaps: 'Soneca dos Gatos', hintNaps: 'toque: X • dois toques: gato • arraste: vários X',
+      napsWhy: (() => {
+        const unit = (k, i) => (k === 'g' ? 'almofada contornada' : `${k === 'r' ? 'linha' : 'coluna'} ${i}`);
+        const lines = (k, a) => `${k === 'r' ? 'linha' : 'coluna'}${a.length > 1 ? 's' : ''} ${a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' : ''}${a[a.length - 1]}`;
+        return {
+          only: (k, i) => `A ${unit(k, i)} só tem um quadrado livre, então o gato dela cochila ali.`,
+          starve: (k, i, m) => `Um gato ${m > 1 ? 'em qualquer um dos novos X' : 'no novo X'} deixaria a ${unit(k, i)} sem espaço.`,
+          later: 'Um gato no novo X deixaria outro gato sem espaço alguns passos depois.',
+          cushionsIn: (m, k, a) => (m === 1 ? `O gato da almofada contornada tem que ficar na ${lines(k, a)}, então o resto dessa ${k === 'r' ? 'linha' : 'coluna'} está fora.`
+            : `As ${m} almofadas contornadas ocupam as ${lines(k, a)}, então as outras almofadas não podem usar essas ${k === 'r' ? 'linhas' : 'colunas'}.`),
+          linesIn: (k, a) => (a.length === 1 ? `Os quadrados livres da ${lines(k, a)} estão todos na mesma almofada, então o resto dela está fora.`
+            : `As ${lines(k, a)} só têm espaço nas mesmas ${a.length} almofadas, então o resto dessas almofadas está fora.`),
+          clash: 'Este gato encostava em outro, ou dividia a linha, a coluna ou a almofada com ele.',
+          wrongCat: (k, i) => `Um gato ali deixaria a ${unit(k, i)} sem espaço, então ele saiu.`,
+          wrongCatLater: 'Esse gato estava no lugar errado: faltaria espaço para os outros depois.',
+          wrongX: 'Esse X era um engano: este quadrado ainda é possível.',
+        };
+      })(),
       napsShare: (n) => `Resolvi o nível ${n} do Soneca dos Gatos 😴🐱 Duvido você!`,
-      napsCount: (k, n) => `${k} de ${n} gatos cochilando`,
+      napsCount: (k, n) => `${k} de ${n} gatos cochilando`, napsNoHints: 'Acabaram as dicas deste nível. Você consegue!',
       hintsLine: (h) => (h ? `${h} ${h === 1 ? 'dica' : 'dicas'}` : 'sem dicas!'),
       tutNaps1: 'Coloque um gato cochilando em cada almofada colorida.',
       tutNaps2: 'Só um gato por linha e por coluna, e os gatos nunca se encostam, nem nos cantinhos.',
-      tutNaps3: 'Escolha o botão do gato ou do X e toque num quadrado para pôr. Toque num gato ou num X para apagar. Com o X, arraste para marcar vários.',
+      tutNaps3: 'Toque num quadrado para pôr um X, dois toques para pôr um gato. Toque num gato ou num X para apagar. Arraste para marcar vários X.',
       mergeShare: (s, n) => `Fiz ${s} pontos no Junta Gato e criei um ${n} 🐱`,
       undo: 'desfazer', levels: 'Níveis', levelsSub: (n, t) => `${n} de ${t} resolvidos`, levelLocked: (n) => `Resolva o nível ${n} primeiro`,
       boardSize: (s, a, b) => `${s}×${s} · níveis ${a}–${b}`, rewardCat: 'libera um gato',

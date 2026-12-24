@@ -334,6 +334,9 @@ canvas#game {
 #dex .card > #btn-dex-close, #levels .card > .row:last-child { position: sticky; bottom: 0; z-index: 1; }
 #levels .card > .row:last-child { background: var(--card); width: 100%; bottom: -3vh; padding: 8px 0 3vh; margin-bottom: -3vh; }
 #dex .card > #btn-dex-close { bottom: 1vh; box-shadow: 3px 4px 0 var(--shadow), 0 0 0 12px var(--card); }
+/* How to play + Main menu stay side by side, also on 320 px phones */
+#levels .card > .row:last-child { flex-wrap: nowrap; gap: min(12px, 2.5vw); }
+#levels .card > .row:last-child .btn { padding: 0.2em min(1em, 2.6vw); white-space: nowrap; }
 /* Meow Match level menu: green instead of yarn pink */
 #levels.tiles .lvl.solved { background: var(--tiles-bg); }
 #levels.tiles #levels-grid h3 { color: var(--green-text); }

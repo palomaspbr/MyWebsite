@@ -264,7 +264,7 @@
     const l = L();
     // Meow Match: the hint sits over the (still empty) tray instead of on the buttons or tiles
     // Cat Naps: in the gap between the level title and the board, clear of the buttons
-    const hintY = id === 'tiles' ? 960 : id === 'naps' ? 158 : 0;
+    const hintY = id === 'tiles' ? 960 : id === 'naps' ? 172 : 0;
     $('hint').style.top = hintY ? ((Math.max(0, (viewH - LT.H) * 0.45) + hintY) / viewH) * 100 + '%' : '';
     $('hint').style.bottom = hintY ? 'auto' : '';
     startedAt = performance.now();
@@ -456,6 +456,7 @@
 
   /* ---------- level menu (Yarn Lines and Meow Match) ---------- */
   function openLevels(kind) {
+    openLevels.kind = kind; // for the "How to play" button: rules of the game on show
     const mj = kind === 'mahjong';
     const tiles = kind === 'tiles' || mj;
     const naps = kind === 'naps';
@@ -913,6 +914,7 @@
   $('btn-yarn').onclick = () => openLevels('yarn');
   $('btn-naps').onclick = () => openLevels('naps');
   $('btn-over-levels').onclick = () => openLevels(current);
+  $('btn-levels-howto').onclick = () => openTutorial(openLevels.kind);
   $('btn-levels-close').onclick = () => { if (mode === 'play') backToMenu(); else show('levels', false); };
   $('btn-merge').onclick = () => startMode('merge');
   $('btn-tiles').onclick = () => openLevels(tilesVariant);
