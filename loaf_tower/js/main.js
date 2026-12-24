@@ -834,6 +834,13 @@
   // until it lifts (a resting palm or second finger can't hijack a line).
   let activePointer = null;
   let startedAt = 0; // taps right after a level starts are leftovers from the panel button (double tap)
+  // Cat Naps: a press anywhere on the screen clears the hint text. Capture phase, so it runs before the
+  // canvas handler: pressing the hint button clears the old text and then shows the new one.
+  document.addEventListener('pointerdown', () => {
+    if (current !== 'naps' || !playing()) return;
+    game.note = null;
+    show('hint', false);
+  }, true);
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     if (!playing()) return;
