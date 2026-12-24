@@ -147,6 +147,7 @@
 
       // Keep the page from scrolling/zooming on mobile while playing.
       document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+      canvas.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
       canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     })();
   </script>
