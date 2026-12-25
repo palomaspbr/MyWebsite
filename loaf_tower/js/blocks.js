@@ -9,7 +9,7 @@
   const CELL = 66, BX = 360 - (COLS * CELL) / 2, BY = 206;
   const TRAY_Y = 946, SLOTS = [134, 360, 586], SLOT_W = 214, SLOT_H = 236;
   const trayCell = (I) => Math.min(52, 196 / Math.max(I.w, I.h)); // small pieces are shown bigger
-  const LIFT = 80; // the held piece sits this many px above the finger (a bit over one square), so a one-row piece shows (mouse: 0)
+  const LIFT = 64; // gap in px between the finger and the bottom edge of the held piece, the same for every shape (a mouse holds its centre)
   const STICK = 0.18; // the landing spot only changes when another one is closer by this much (squares): no flicker
   const GRAB = 0.07, LAND = 0.11, GLIDE = 0.24; // seconds: growing into the hand, snapping into place, back to the tray
   const SNAP = 0.95; // how far (in squares) a piece may be from a free spot and still land there
@@ -252,7 +252,7 @@
     // top left corner (px) of the piece being dragged
     dragPos() {
       const d = this.drag, I = INFO[this.tray[d.slot].id];
-      return [d.x - (I.w * CELL) / 2, d.y - d.lift - (I.h * CELL) / 2];
+      return [d.x - (I.w * CELL) / 2, d.lift ? d.y - d.lift - I.h * CELL : d.y - (I.h * CELL) / 2];
     }
     // the free spot closest to the dragged piece, if one is close enough
     aim() {
