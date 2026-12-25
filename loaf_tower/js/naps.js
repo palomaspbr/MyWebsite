@@ -26,6 +26,18 @@
     set(level, n) { const v = this.all(); if (n) v[level] = n; else delete v[level]; try { localStorage.setItem('lt.napsHints', JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
   };
 
+  // Unfinished boards, one per level ("0120...": one digit per square), kept on this device only. Saved on every
+  // change, so leaving the level or closing the app loses nothing; an empty or solved board is forgotten.
+  const savedBoards = {
+    all() { try { const v = JSON.parse(localStorage.getItem('lt.napsBoards')); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } },
+    get(level, N) { const v = this.all()[level]; return typeof v === 'string' && v.length === N && /^[012]+$/.test(v) ? Uint8Array.from(v, Number) : null; },
+    set(level, marks) {
+      const v = this.all();
+      if (marks && marks.some((m) => m !== EMPTY)) v[level] = marks.join(''); else delete v[level];
+      try { localStorage.setItem('lt.napsBoards', JSON.stringify(v)); } catch (e) { /* storage blocked */ }
+    },
+  };
+
   function baseCount() { return (LT.NAPS_LEVELS || []).length; }
   function levelSpec(n) {
     const L = LT.NAPS_LEVELS || [];
@@ -202,7 +214,14 @@
       this.looks = [...Array(this.size).keys()].map(() => looks.splice(Math.floor(R() * looks.length), 1)[0]);
       this.conflicts = new Set();
       this.note = null; // the last hint's explanation: { text, outline: Set, cells: Set }, until the next change
+      const saved = savedBoards.get(this.level, this.N); // continue where the player left off
+      if (saved) {
+        this.marks = saved;
+        this.conflicts = this.findConflicts();
+        if (this.cats().length === this.size && !this.conflicts.size) { this.marks = new Uint8Array(this.N); this.saveBoard(); } // already solved: start over
+      }
     }
+    saveBoard() { savedBoards.set(this.level, this.state === 'won' ? null : this.marks); }
 
     get L() { return LT.I18N[this.lang] || LT.I18N.en; }
     sfx(n, o) { if (this.onSfx) this.onSfx(n, o || {}); }
@@ -270,6 +289,7 @@
       const m = this.marks[c];
       if (d.mode === 'paint' && m === EMPTY) { this.marks[c] = CROSS; this.popAt[c] = this.t; d.changed = true; this.sfx('tap', { pitch: 1.5 + Math.random() * 0.2, vol: 0.35 }); }
       else if (d.mode === 'erase' && m === CROSS) { this.marks[c] = EMPTY; this.popAt[c] = this.t; d.changed = true; this.sfx('tap', { pitch: 1.2, vol: 0.3 }); }
+      if (this.marks[c] !== m) this.saveBoard(); // the player may leave before lifting the finger
     }
     // Tap: empty -> X, X or cat -> empty, at once (no waiting to see if a second tap comes). A quick second tap
     // on the same square turns it into a cat; both taps are one undo step.
@@ -296,6 +316,7 @@
       this.conflicts = this.findConflicts();
       if (placed != null && this.conflicts.has(placed) && !prev.has(placed)) this.sfx('thud', { pitch: 1.6, vol: 0.25 });
       this.checkWin();
+      this.saveBoard();
     }
 
     pushUndo(marks) {
@@ -311,13 +332,14 @@
       if (this.drag) { // undo during a swipe: put back what the swipe changed, keep the older history
         const d = this.drag;
         this.drag = null;
-        if (d.changed) { this.marks = d.before; this.popAt.fill(this.t); this.conflicts = this.findConflicts(); this.sfx('tap', { pitch: 0.9 }); return true; }
+        if (d.changed) { this.marks = d.before; this.popAt.fill(this.t); this.conflicts = this.findConflicts(); this.saveBoard(); this.sfx('tap', { pitch: 0.9 }); return true; }
       }
       if (!this.undoStack.length) return false;
       const prev = this.undoStack.pop();
       for (let i = 0; i < this.N; i++) if (prev[i] !== this.marks[i]) this.popAt[i] = this.t;
       this.marks = prev;
       this.conflicts = this.findConflicts();
+      this.saveBoard();
       this.sfx('tap', { pitch: 0.9 });
       return true;
     }
@@ -337,6 +359,7 @@
         this.marks = new Uint8Array(this.N);
         this.popAt.fill(this.t);
         this.conflicts = new Set();
+        this.saveBoard();
       } else if (id === 'hint') {
         this.hint();
       }
