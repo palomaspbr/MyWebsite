@@ -33,6 +33,7 @@
   --merge-bg: #d0ebff;
   --tiles-bg: #d3f9d8;
   --naps-bg: #e5dbff;
+  --blocks-bg: #ffe8cc;
   --hl: #fff3bf;
   --logo: #2b2520;
   --logo-shadow: #ffd43b;
@@ -56,7 +57,7 @@
     --veil: rgba(5, 8, 13, 0.6); --veil-strong: rgba(13, 17, 23, 0.9);
     --off-bg: #1d2537; --faint: #6e7891; --dash: #323b52; --dash-soft: #262e44;
     --pink-text: #ff8fb1; --green-text: #7ee787; --purple-text: #b197fc;
-    --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --hl: rgba(150, 110, 255, 0.42);
+    --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --blocks-bg: #3d2a14; --hl: rgba(150, 110, 255, 0.42);
     --logo: #d4c4ff; --logo-shadow: #7c4dff;
     --hint-bg: rgba(22, 29, 43, 0.94); --hint-border: rgba(240, 246, 252, 0.45);
     --veil-tut: rgba(5, 8, 13, 0.7); --lock-shadow: #010409; --lock-border: #323b52; --bar-bg: #1d2537; --btn-hi: #7c4dff; --dark-text: #ffffff;
@@ -70,7 +71,7 @@
   --veil: rgba(5, 8, 13, 0.6); --veil-strong: rgba(13, 17, 23, 0.9);
   --off-bg: #1d2537; --faint: #6e7891; --dash: #323b52; --dash-soft: #262e44;
   --pink-text: #ff8fb1; --green-text: #7ee787; --purple-text: #b197fc;
-  --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --hl: rgba(150, 110, 255, 0.42);
+  --yarn-bg: #3a1f35; --merge-bg: #16294a; --tiles-bg: #12301f; --naps-bg: #2c2350; --blocks-bg: #3d2a14; --hl: rgba(150, 110, 255, 0.42);
   --logo: #d4c4ff; --logo-shadow: #7c4dff;
   --hint-bg: rgba(22, 29, 43, 0.94); --hint-border: rgba(240, 246, 252, 0.45);
   --veil-tut: rgba(5, 8, 13, 0.7); --lock-shadow: #010409; --lock-border: #323b52; --bar-bg: #1d2537; --btn-hi: #7c4dff; --dark-text: #ffffff;
@@ -330,6 +331,15 @@ canvas#game {
 .btn.mode-btn.naps { background: var(--naps-bg); }
 #levels.naps .lvl.solved { background: var(--naps-bg); }
 #levels.naps #levels-grid h3 { color: var(--purple-text); }
+/* ---- 6 modes on the title (Cat Blocks) ---- */
+#title { padding-top: 1.8vh; gap: 0.55vh; }
+#title .logo { font-size: min(7.6vh, 14vw); margin-bottom: 0.1vh; }
+#title .tag { margin-bottom: 0.1vh; }
+.btn.mode-btn.big { font-size: min(3.5vh, 6.4vw); }
+.btn.mode-btn.yarn, .btn.mode-btn.merge, .btn.mode-btn.tiles, .btn.mode-btn.naps, .btn.mode-btn.blocks { font-size: min(3.05vh, 5.7vw); }
+.btn.mode-btn.blocks { background: var(--blocks-bg); }
+#title .row.small { flex-wrap: nowrap; }
+#title .row.small .btn { white-space: nowrap; font-size: min(3vh, 5.2vw); }
 /* long lists: keep the close/menu button reachable without scrolling to the end */
 #dex .card > #btn-dex-close, #levels .card > .row:last-child { position: sticky; bottom: 0; z-index: 1; }
 #levels .card > .row:last-child { background: var(--card); width: 100%; bottom: -3vh; padding: 8px 0 3vh; margin-bottom: -3vh; }

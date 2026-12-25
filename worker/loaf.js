@@ -5,7 +5,7 @@
    scores are saved; only players who choose a name are shown on the public leaderboard.
 
    Routes (JSON, same origin):
-     POST /loaf_tower/api/sync   {device, scores: {tower, merge, yarn, tiles, mahjong, naps}, dex: [types], merge: {box, at}}
+     POST /loaf_tower/api/sync   {device, scores: {tower, merge, yarn, tiles, mahjong, naps, blocks}, dex: [types], merge: {box, at}}
                                  -> {profile}   (dex = Catdex, kept as a union; merge = the Purr Merge box in
                                  progress, the newest `at` wins; box null = cleared)
      POST /loaf_tower/api/signup {device, name, password}  create the account: name + password together (the only
@@ -26,7 +26,7 @@
 export const LOAF_PREFIX = '/loaf_tower/api';
 
 // best value per game; generous ceilings that only reject obviously impossible numbers
-const GAMES = { tower: 30000, merge: 5000000, yarn: 10000, tiles: 10000, mahjong: 10000, naps: 10000 };
+const GAMES = { tower: 30000, merge: 5000000, yarn: 10000, tiles: 10000, mahjong: 10000, naps: 10000, blocks: 5000000 };
 const DEVICE_RE = /^[A-Za-z0-9-]{16,64}$/;
 const MAX_NAME = 16;
 const TOP = 20;

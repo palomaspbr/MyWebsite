@@ -289,6 +289,12 @@
       ctx.fillStyle = '#fffdf5';
       ctx.beginPath(); ctx.arc(0, 36, 3.5, 0, Math.PI * 2); ctx.fill();
     },
+    blocks(ctx, o) {
+      // Cat Blocks: a corner piece of three cat squares
+      for (const [x, y, fur, face] of [[-22, -20, 4, 'open'], [-22, 24, 4, 'open'], [22, 24, 4, 'happy']]) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(0.68, 0.68); LT.BlocksGame.paintCat(ctx, fur, face, o.boil || 0); ctx.restore();
+      }
+    },
     naps(ctx, o) {
       // Cat Naps: a cat asleep on a purple cushion, with a little "z"
       const b = o.boil || 0;
