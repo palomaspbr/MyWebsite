@@ -111,11 +111,11 @@
       const b = o.boil;
       D.shape(ctx, poly([[-16, 16], [16, 16], [14, 36], [-14, 36]]), { fill: '#fffdf5', seed: 51, boil: b, lw: 4.5 });
       D.shape(ctx, D.ellipse(34, 30, 16, 0, -8), { fill: '#fffdf5', seed: 52, boil: b, lw: 5 });
-      ctx.fillStyle = D.INK;
+      ctx.fillStyle = D.INK_DARK; // face on a cream skull: dark in both themes
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 13, -6, 9, 10, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.beginPath(); ctx.moveTo(-4, 12); ctx.lineTo(4, 12); ctx.lineTo(0, 4); ctx.fill();
-      D.line(ctx, [[-6, 22], [-6, 34]], { seed: 53, boil: b, lw: 3, passes: 1 });
-      D.line(ctx, [[6, 22], [6, 34]], { seed: 54, boil: b, lw: 3, passes: 1 });
+      D.line(ctx, [[-6, 22], [-6, 34]], { seed: 53, boil: b, lw: 3, ink: D.INK_DARK, passes: 1 });
+      D.line(ctx, [[6, 22], [6, 34]], { seed: 54, boil: b, lw: 3, ink: D.INK_DARK, passes: 1 });
     },
     bulb(ctx, o) {
       const b = o.boil;
