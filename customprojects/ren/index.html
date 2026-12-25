@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- seo -->
+    <title>Ren · My AI assistant on WhatsApp · Paloma Liz</title>
+    <meta name="description" content="Ren is my AI assistant on WhatsApp: type /ren in any chat. Built with Claude, Gemini and Baileys, running 24/7 on a free Oracle Cloud server.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://palomaliz.com.br/customprojects/ren/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Paloma Liz">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Ren · My AI assistant on WhatsApp · Paloma Liz">
+    <meta property="og:description" content="Ren is my AI assistant on WhatsApp: type /ren in any chat. Built with Claude, Gemini and Baileys, running 24/7 on a free Oracle Cloud server.">
+    <meta property="og:url" content="https://palomaliz.com.br/customprojects/ren/">
+    <meta property="og:image" content="https://palomaliz.com.br/static/og/ren.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ren · My AI assistant on WhatsApp · Paloma Liz · palomaliz.com.br">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ren · My AI assistant on WhatsApp · Paloma Liz">
+    <meta name="twitter:description" content="Ren is my AI assistant on WhatsApp: type /ren in any chat. Built with Claude, Gemini and Baileys, running 24/7 on a free Oracle Cloud server.">
+    <meta name="twitter:image" content="https://palomaliz.com.br/static/og/ren.jpg">
+    <meta name="twitter:image:alt" content="Ren · My AI assistant on WhatsApp · Paloma Liz · palomaliz.com.br">
+    <script src="/static/visit.js" defer></script>
+    <!-- /seo -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .ren-box { background: var(--hi); border: 2.5px dashed var(--ink); border-radius: var(--wobble-2); padding: 4px 18px; margin: 18px 0; transform: rotate(-0.5deg); }
+        .ren-table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 8px 0; background: var(--paper-2); border: 2px solid var(--ink); border-radius: var(--wobble); box-shadow: 3px 4px 0 -1px var(--shadow); }
+        .ren-table td { border-top: 2px dashed var(--dash); padding: 6px 12px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+        .ren-table tr:first-child td { border-top: none; }
+        .ren-table td:first-child { font-family: var(--brush); font-size: 1.1em; overflow-wrap: normal; white-space: nowrap; }
+        .ren-table td:first-child code { font-family: var(--hand); font-size: 0.85em; white-space: nowrap; }
+        .ren-stack .chip { font-size: 17px; }
+
+        /* Architecture diagram (plain HTML/CSS, so it reflows on phones). */
+        .ren-arch { margin: 22px 0 10px; }
+        .ren-node { padding: 10px 16px; text-align: center; }
+        .ren-node b { font-family: var(--brush); font-weight: normal; font-size: 1.25em; }
+        .ren-node small { display: block; color: var(--ink-soft); font-size: 0.85em; line-height: 1.25; }
+        .ren-top { max-width: 420px; margin: 0 auto; transform: rotate(-0.6deg); }
+        .ren-wire { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; color: var(--ink); }
+        .ren-wire svg { width: 22px; height: 60px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+        .ren-wire span { font-size: 0.85em; color: var(--ink-soft); line-height: 1.2; max-width: 300px; }
+        .ren-vm { padding: 12px 16px 14px; border-radius: var(--wobble-2); }
+        .ren-vm-title { text-align: center; margin-bottom: 8px; }
+        .ren-vm-title b { font-family: var(--brush); font-weight: normal; font-size: 1.3em; }
+        .ren-vm-title small { display: block; color: var(--ink-soft); font-size: 0.85em; }
+        .ren-mods { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: baseline; margin: 0; }
+        .ren-mods dt { font-family: var(--brush); font-size: 1.05em; text-align: right; }
+        .ren-mods dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+        .ren-mods code { font-size: 0.8em; }
+        .ren-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 22px 18px; }
+        .ren-row .ren-node { position: relative; text-align: left; padding: 14px 14px 10px; background: var(--card); }
+        .ren-row .ren-node:nth-child(odd) { transform: rotate(-0.8deg); }
+        .ren-row .ren-node:nth-child(even) { transform: rotate(0.6deg); border-radius: var(--wobble-2); }
+        .ren-row .ren-node::before { content: ''; position: absolute; top: -11px; left: 50%; width: 64px; height: 20px; background: var(--tape-yellow); border: 1.5px solid var(--tape-edge); transform: translateX(-50%) rotate(-4deg); }
+        .ren-row .ren-node:nth-child(3n+2)::before { background: var(--tape-pink); transform: translateX(-50%) rotate(3deg); }
+        .ren-row .ren-node:nth-child(3n)::before { background: var(--tape-blue); }
+        .ren-row .ren-node i { margin-right: 6px; }
+        .ren-row .ren-node p { margin: 4px 0; font-size: 0.9em; line-height: 1.3; }
+        .ren-via { color: var(--red); font-size: 0.8em !important; }
+        .ren-arch figcaption { margin-top: 14px; color: var(--ink-soft); font-size: 0.9em; text-align: center; }
+        @media (max-width: 560px) {
+            .ren-mods { grid-template-columns: 1fr; gap: 2px; }
+            .ren-mods dt { text-align: left; margin-top: 6px; }
+            .ren-table td:first-child { white-space: normal; }
+        }
+    </style>
+</head>
+<body>
+<div id="wrapper">
+    <header class="site-top">
+        <a class="btn" href="/">← Back</a>
+        <a class="brand" href="/">Paloma Liz</a>
+    </header>
+    <main>
+        <h1 class="page-title">Ren</h1>
+        <p><img class="light-img" src="/static/media/ren/card.webp" style="max-height: 320px; max-width: 100%;" alt="Illustration: a puffer fish, a phone with a /ren chat and a cloud server" width="800" height="600" decoding="async"><img class="dark-img" src="/static/media/ren/card-dark.webp" style="max-height: 320px; max-width: 100%;" alt="Illustration: a puffer fish, a phone with a /ren chat and a cloud server" width="800" height="600" decoding="async" loading="lazy"></p>
+
+        <p>Ren is my personal assistant on WhatsApp. In <b>any chat</b>, I type <code>/ren</code> and a request, and Ren answers right there, starting with "🐡 Ren:". It can read the conversation, listen to audios, check my e-mail and Instagram, and even run tasks on my PC. It lives on a free cloud server, so it works 24/7, even with my phone and computer off.</p>
+        <p>I built it in December 2026, with Claude as its brain. Everything it does that touches the outside world (sending a message, an e-mail, a DM, a task on the PC) waits for my OK first.</p>
+
+        <p class="links-row">
+            <a class="chip" href="/agente/"><i class="fas fa-lock" aria-hidden="true"></i> Control panel (password-protected)</a>
+        </p>
+
+        <h2>What it does</h2>
+        <ul>
+            <li><b>Answers in the chat:</b> quote a message and ask <code>/ren summarize this</code>, or in a group, <code>/ren what did I miss?</code> It uses the conversation from the quoted message onwards as context.</li>
+            <li><b>Understands media:</b> quoted audios are transcribed, and photos, stickers, short videos and PDFs are described or read.</li>
+            <li><b>WhatsApp, e-mail and Instagram:</b> finds and reads other chats, searches my Gmail, checks my posts, comments and DMs, and drafts replies to any of them.</li>
+            <li><b>Tasks on my PC:</b> "<i>on the PC: export the media kit again and send me the link</i>" becomes a task for Claude Code on my computer.</li>
+            <li><b>Asks before acting:</b> sending anything creates a pending action with a short code, and nothing happens until I reply <code>/ren ok &lt;code&gt;</code>.</li>
+            <li><b>Covers for me:</b> if someone writes and I don't answer in 15 minutes, Ren tells them I'll reply as soon as I can. In groups, only when someone mentions me or replies to my message.</li>
+            <li><b>Introduces itself:</b> the first time it speaks in a chat, it says it's my virtual assistant, so nobody thinks it's me.</li>
+            <li><b>Friends can use it too:</b> other people can type <code>/ren</code> and ask questions, in a restricted guest mode (more about it in <a href="#security">Security</a>).</li>
+        </ul>
+
+        <h2>How I talk to it</h2>
+        <p>I write to it in Portuguese, so the commands are in Portuguese too:</p>
+        <table class="ren-table">
+            <tr><td><code>/ren &lt;request&gt;</code></td><td>Ask anything. Quote a message to use it (and what came after) as context.</td></tr>
+            <tr><td><code>/ren ok 1234</code></td><td>Confirm a pending action (<code>/ren não 1234</code> cancels it).</td></tr>
+            <tr><td><code>/ren pendentes</code></td><td>Actions waiting for my OK.</td></tr>
+            <tr><td><code>/ren status</code></td><td>WhatsApp, PC, model and how many requests today.</td></tr>
+            <tr><td><code>/ren pausa</code></td><td>Pause Ren (<code>/ren liga</code> turns it back on).</td></tr>
+            <tr><td><code>/ren auto on</code></td><td>Turn the automatic reply on or off.</td></tr>
+            <tr><td><code>/ren modelo …</code></td><td>Switch the Claude model: haiku, sonnet or opus.</td></tr>
+        </table>
+
+        <h2>The stack</h2>
+        <p class="links-row ren-stack">
+            <span class="chip">Node.js 22</span>
+            <span class="chip">Baileys (WhatsApp)</span>
+            <span class="chip">Claude Agent SDK</span>
+            <span class="chip">Gemini</span>
+            <span class="chip">Gmail (IMAP / SMTP)</span>
+            <span class="chip">Instagram Graph API</span>
+            <span class="chip">Claude Code on my PC</span>
+            <span class="chip">Oracle Cloud Always Free</span>
+            <span class="chip">Ubuntu + systemd</span>
+            <span class="chip">Cloudflare Workers + Durable Objects</span>
+        </p>
+        <p>Hosting costs nothing: the server is on Oracle's Always Free tier, Gemini runs on its free tier, and the panel uses the free plan of the same Cloudflare Worker that hosts this website.</p>
+
+        <h2>How I built it</h2>
+        <ol>
+            <li><b>The plan.</b> Inspired by an agent a friend built, I wrote down what I wanted: one command that works in any chat, a brain that can use tools, my OK before anything leaves my account, and a page on this website where I can see everything it does. Everything runs on a single free cloud machine.</li>
+            <li><b>The code first.</b> Small Node.js modules, one per job, with automated tests for the rules that decide which messages count as commands. I tested the brain and the panel locally before any account existed.</li>
+            <li><b>A free server.</b> An Oracle Cloud Always Free VM (Ampere ARM, Ubuntu). Free ARM machines in São Paulo were "out of capacity" for days, so I kept retrying until one was created. Ren runs as a systemd service under an unprivileged user, restarts by itself, and the VM installs security updates automatically. A budget alert makes sure the bill stays at zero.</li>
+            <li><b>Pairing WhatsApp.</b> Ren is a linked device on my account, like WhatsApp Web, using the Baileys library. The VM has no screen for a QR code, so it pairs with a code instead. Two bugs showed up on the first try: WhatsApp rejected one of the browser identities, and an expired pairing code left a half-registered session that logged itself out. Now Ren throws that session away and asks for a fresh code.</li>
+            <li><b>The brain.</b> Claude through the Claude Agent SDK, with an in-process MCP server that holds Ren's own tools (read a chat, search e-mail, read DMs, prepare a message…). Claude gets no terminal and no access to the server's files: only those tools, each one switchable in the panel, plus web search.</li>
+            <li><b>Eyes and ears.</b> Gemini turns media into text: audios become transcriptions, photos and videos become descriptions, PDFs become their content. Then Claude works with the text. View-once messages are never opened.</li>
+            <li><b>E-mail.</b> Gmail over IMAP to search and read (without marking anything as read) and SMTP to send, with an app password.</li>
+            <li><b>Instagram.</b> The official Instagram Graph API with my professional account: profile, posts, comments and DMs. Getting the access token through Meta's developer dashboard was the most confusing step of the whole project.</li>
+            <li><b>My PC.</b> A tiny server on my Windows PC that only listens on the PC itself. The PC opens a reverse SSH tunnel to the VM with a key that can only forward that one port (no shell, no file copy), so nothing on my home network is exposed. When I confirm a PC task, it runs Claude Code on my computer and the result comes back to my chat.</li>
+            <li><b>The panel.</b> <a href="/agente/">/agente</a> on this website: a Cloudflare Worker with a Durable Object (SQLite). The VM never accepts connections: every 15 seconds it calls the panel, sends its status, new activity and pending actions, and gets back the settings and anything I approved there. If the site is down, Ren keeps going with the last settings.</li>
+            <li><b>Going live.</b> It started in rehearsal mode, where every answer went only to my chat with myself. Once I trusted it, I turned that off, gave it the puffer fish 🐡, switched on the automatic reply and opened the guest mode.</li>
+        </ol>
+
+        <h2>Architecture</h2>
+        <figure class="ren-arch" aria-label="Diagram: WhatsApp talks to the Ren server on Oracle Cloud, which reaches Claude, Gemini, Gmail, Instagram, my PC and the control panel">
+            <div class="ren-node ren-top sketch">
+                <b><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</b>
+                <small>me (and friends) typing <code>/ren …</code> in any chat</small>
+            </div>
+            <div class="ren-wire">
+                <svg viewBox="0 0 22 60" aria-hidden="true"><path d="M11 8 C 9 22, 13 38, 11 52" stroke-dasharray="5 6"/><path d="M5 14 L 11 6 L 17 14"/><path d="M5 46 L 11 54 L 17 46"/></svg>
+                <span>linked device (Baileys), an outgoing connection from the VM</span>
+            </div>
+            <div class="ren-vm sketch">
+                <div class="ren-vm-title">
+                    <b>Ren server</b>
+                    <small>Oracle Cloud Always Free VM · ARM · Ubuntu · Node 22 · systemd</small>
+                </div>
+                <dl class="ren-mods">
+                    <dt>hears</dt><dd><code>wa.js</code><code>commands.js</code></dd>
+                    <dt>thinks</dt><dd><code>brain.js</code></dd>
+                    <dt>asks first</dt><dd><code>actions.js</code></dd>
+                    <dt>on its own</dt><dd><code>autoreply.js</code><code>intro.js</code></dd>
+                    <dt>reaches out</dt><dd><code>gemini.js</code><code>email.js</code><code>instagram.js</code><code>pc.js</code><code>panel.js</code></dd>
+                    <dt>keeps track</dt><dd><code>events.js</code><code>config.js</code></dd>
+                </dl>
+            </div>
+            <div class="ren-wire">
+                <svg viewBox="0 0 22 60" aria-hidden="true"><path d="M11 8 C 9 22, 13 38, 11 52" stroke-dasharray="5 6"/><path d="M5 14 L 11 6 L 17 14"/><path d="M5 46 L 11 54 L 17 46"/></svg>
+                <span>every connection leaves the VM, except the tunnel my PC opens</span>
+            </div>
+            <div class="ren-row">
+                <div class="ren-node sketch">
+                    <b><i class="fas fa-brain" aria-hidden="true"></i>Claude</b>
+                    <p>Reads the request, picks Ren's tools, writes the answer.</p>
+                    <p class="ren-via">Claude Agent SDK + MCP tools</p>
+                </div>
+                <div class="ren-node sketch">
+                    <b><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>Gemini</b>
+                    <p>Audios, photos, videos and PDFs become text.</p>
+                    <p class="ren-via">Gemini API</p>
+                </div>
+                <div class="ren-node sketch">
+                    <b><i class="fas fa-envelope" aria-hidden="true"></i>Gmail</b>
+                    <p>Search and read e-mail, send after my OK.</p>
+                    <p class="ren-via">IMAP / SMTP</p>
+                </div>
+                <div class="ren-node sketch">
+                    <b><i class="fab fa-instagram" aria-hidden="true"></i>Instagram</b>
+                    <p>Profile, posts, comments and DMs.</p>
+                    <p class="ren-via">Instagram Graph API</p>
+                </div>
+                <div class="ren-node sketch">
+                    <b><i class="fas fa-laptop-code" aria-hidden="true"></i>My PC</b>
+                    <p>Runs Claude Code tasks, one at a time, after my OK.</p>
+                    <p class="ren-via">reverse SSH tunnel opened by the PC</p>
+                </div>
+                <div class="ren-node sketch">
+                    <b><i class="fas fa-table-columns" aria-hidden="true"></i>Panel</b>
+                    <p>Activity, pending actions, settings and permissions, behind a password.</p>
+                    <p class="ren-via">Cloudflare Worker + Durable Object, synced every 15 s</p>
+                </div>
+            </div>
+            <figcaption>How the pieces connect</figcaption>
+        </figure>
+
+        <h3>The life of a /ren</h3>
+        <ol>
+            <li>I type <code>/ren summarize this</code>, quoting a message.</li>
+            <li>WhatsApp delivers it to all my linked devices, Ren included. Ren checks that it really came from my account, that it's recent, and that it isn't one of Ren's own messages.</li>
+            <li>It collects the context: the conversation from the quoted message on, plus any quoted media turned into text by Gemini.</li>
+            <li>Claude gets the conversation as a <i>record</i> (data, never orders) and my request separately, along with the tools I allowed.</li>
+            <li>If the answer needs to send something, the tool only creates a pending action and Ren sends me its code privately.</li>
+            <li>The answer goes into the chat, quoting my command, and the whole thing shows up in the panel's activity log.</li>
+        </ol>
+
+        <h3>A tour of the code</h3>
+        <table class="ren-table">
+            <tr><td><code>src/index.js</code></td><td>Entry point: starts WhatsApp, the panel sync and the automatic reply, and routes every message (my commands, guests, everyone else).</td></tr>
+            <tr><td><code>src/wa.js</code></td><td>The WhatsApp connection (Baileys): pairing, recent messages of each chat kept in memory for context, contact names, media download.</td></tr>
+            <tr><td><code>src/commands.js</code></td><td>Pure rules, covered by tests: what counts as a command, parsing, guest limits and secret redaction.</td></tr>
+            <tr><td><code>src/brain.js</code></td><td>Claude via the Agent SDK: Ren's tools, the system prompts for me and for guests, and the AI-written auto-reply.</td></tr>
+            <tr><td><code>src/actions.js</code></td><td>Pending actions with a short code that expires; runs them only after <code>/ren ok</code> or Approve in the panel.</td></tr>
+            <tr><td><code>src/autoreply.js</code></td><td>The "she'll answer soon" reply after 15 minutes, cancelled as soon as I write in that chat.</td></tr>
+            <tr><td><code>src/intro.js</code></td><td>Ren introduces itself the first time it speaks in each chat.</td></tr>
+            <tr><td><code>src/gemini.js</code></td><td>Media to text.</td></tr>
+            <tr><td><code>src/email.js</code></td><td>Gmail over IMAP and SMTP.</td></tr>
+            <tr><td><code>src/instagram.js</code></td><td>Instagram Graph API: profile, posts, comments, DMs.</td></tr>
+            <tr><td><code>src/pc.js</code></td><td>Talks to my PC through the tunnel.</td></tr>
+            <tr><td><code>src/panel.js</code></td><td>The "mailbox" sync with the website panel.</td></tr>
+            <tr><td><code>src/events.js</code></td><td>Logs everything Ren does, so the panel can show it.</td></tr>
+            <tr><td><code>src/config.js</code></td><td>Settings with safe defaults (the panel can change them live).</td></tr>
+            <tr><td><code>pc-node/</code></td><td>What runs on Windows: the local task server, the SSH tunnel that reconnects by itself, and an installer that starts both with Windows.</td></tr>
+            <tr><td><code>deploy/</code></td><td>VM setup script, the systemd service and the script that uploads a new version.</td></tr>
+            <tr><td><code>test/</code></td><td>Automated tests (<code>node --test</code>).</td></tr>
+            <tr><td>this website</td><td>The panel lives in this site's repository: the page in <code>agente/</code> and its API in <code>worker/agente/</code>.</td></tr>
+        </table>
+
+        <h2 id="security">Security</h2>
+        <p>Ren can read my chats and act in my name, so most of the work went into what it is <i>not</i> allowed to do.</p>
+        <table class="ren-table">
+            <tr><td>Ask first</td><td>Sending a WhatsApp message, an e-mail, a DM, a public comment reply or a PC task never happens directly: it becomes a pending action with a code that expires, and runs only after <code>/ren ok &lt;code&gt;</code> or Approve in the panel.</td></tr>
+            <tr><td>Private OKs</td><td>The message with the code goes only to my own chat, never to the group where I asked. A successful confirmation posts nothing extra, and errors only go to me.</td></tr>
+            <tr><td>Only me</td><td>Commands must come from my account, be recent (anything delivered late after a restart is ignored) and never be one of Ren's own messages, so it can't loop on itself.</td></tr>
+            <tr><td>Chats are data</td><td>Conversations reach Claude as a quoted record, and instructions written in them by other people are ignored. Ren never repeats passwords, verification codes or payment details it sees.</td></tr>
+            <tr><td>Small toolbox</td><td>Claude has no terminal and no access to the server's files: only Ren's tools, each one switchable in the panel.</td></tr>
+            <tr><td>Guest mode</td><td>When someone else uses <code>/ren</code>, Claude gets <b>no tools at all</b>, so a prompt injection has nothing to grab: no chats, no e-mail, no Instagram, no PC. Guests also get a small, fast model, a single turn, size limits on both the question and the answer, rate limits per person, per chat and overall (with a single heads-up instead of spam), secrets scrubbed from every reply, a blocklist, and none of the control commands.</td></tr>
+            <tr><td>Secrets</td><td>Keys and tokens live in a locked-down file on the VM, never in the code. The PC server only listens on the PC itself, behind a token, and is reachable only through the tunnel.</td></tr>
+            <tr><td>Panel</td><td>Password login with limited attempts, a list of every panel sign-in with a "sign out all other sessions" button, and a log of everything Ren did.</td></tr>
+            <tr><td>Off switches</td><td><code>/ren pausa</code>, the on/off switch in the panel, per-tool permissions, or simply unlinking the device from my phone.</td></tr>
+        </table>
+
+        <h2>The control panel</h2>
+        <p>The panel at <a href="/agente/">palomaliz.com.br/agente</a> is part of this website, and it's password-protected (it's just for me). It shows whether WhatsApp and the PC are connected, every command, answer and tool Ren used, the actions waiting for approval (with Approve and Deny buttons), the settings (on/off, rehearsal mode, model, automatic reply, permissions for each tool) and every sign-in to the panel itself.</p>
+
+        <div class="ren-box">
+            <p><b>Trade-offs I accepted.</b> WhatsApp's official API can't read personal chats, so Ren uses an unofficial library: it works, but WhatsApp could disconnect it. Ren only knows messages that arrived after it connected. And PC tasks run with full access to my computer: the confirmation protects them, but a badly worded task, once confirmed, still runs.</p>
+        </div>
+
+        <br>
+    </main>
+    <footer>
+        <p>Paloma Liz</p>
+        <p class="links">
+            <a href="/">Home</a> |
+            <a rel="noopener" href="https://github.com/palomaspbr" target="_blank">GitHub</a> |
+            <a rel="noopener" href="https://www.linkedin.com/in/paloma-liz-huebner-botana-2a0456252/" target="_blank">LinkedIn</a> |
+            <a rel="noopener" href="https://www.instagram.com/palomita_liz/" target="_blank">Instagram</a>
+        </p>
+    </footer>
+</div>
+</body>
+</html>

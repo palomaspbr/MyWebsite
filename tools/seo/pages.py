@@ -41,6 +41,12 @@ PAGES = [
               'from any browser on your home network. Free download, MIT license.',
          card=dict(kind='notebook', title='Remote Desktop', text='Control your PC from any browser. Free download.',
                    photos=['static/media/remotedesktop/card.png'])),
+    dict(path='/customprojects/ren/', file='customprojects/ren/index.html', lang='en_US', slug='ren',
+         title='Ren · My AI assistant on WhatsApp · Paloma Liz',
+         desc='Ren is my AI assistant on WhatsApp: type /ren in any chat. Built with Claude, Gemini and Baileys, '
+              'running 24/7 on a free Oracle Cloud server.',
+         card=dict(kind='notebook', title='Ren', text='My AI assistant on WhatsApp: type /ren in any chat',
+                   photos=['static/media/ren/card.png'])),
     dict(path='/customprojects/steamgame/', file='customprojects/steamgame/index.html', lang='en_US', slug='steamgame',
          title='My Upcoming Game · Paloma Liz',
          desc='A sneak peek at the Steam game Paloma Liz is building: meet the main character and see the first steps '
