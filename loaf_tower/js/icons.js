@@ -168,22 +168,19 @@
       D.line(ctx, [[22, 26], [36, 38], [46, 30]], { seed: 93, boil: b, lw: 4, ink: '#c2255c', passes: 1 });
     },
     hand(ctx, o) {
-      // chubby hand tapping with the index finger: tap rays, sleeve, one smooth outline, soft knuckles
       const b = o.boil;
       for (const a of [-2.45, -1.57, -0.69]) {
-        const ray = (r) => [-9 + Math.cos(a) * r, -20 + Math.sin(a) * r];
-        D.line(ctx, [ray(17), ray(27)], { seed: 110 + a, boil: b, lw: 5, ink: '#f08c00', passes: 1 });
+        const ray = (r) => [-8 + Math.cos(a) * r, -27 + Math.sin(a) * r];
+        D.line(ctx, [ray(14), ray(22)], { seed: 110 + a, boil: b, lw: 5, ink: '#f08c00', passes: 1 });
       }
-      D.shape(ctx, D.roundRect(42, 18, 7, 3).map((p) => [p[0] + 9, p[1] + 39]), { fill: '#b197fc', seed: 109, boil: b, lw: 4.5 });
+      D.shape(ctx, D.roundRect(42, 15, 6, 3).map((p) => [p[0] + 6, p[1] + 41]), { fill: '#b197fc', seed: 109, boil: b, lw: 4.5 });
       D.shape(ctx, smooth([
-        [-19, 4], [-19, -14], [-16, -24], [-9, -28], [-2, -24], [1, -14], [1, -5], // index finger
-        [8, -9], [15, -5], [17, -1], [24, -4], [30, 0], [32, 4], [38, 4], [42, 10], // folded fingers
-        [41, 21], [35, 31], [24, 36], [6, 36], [-8, 33], [-19, 26], // palm
-        [-30, 17], [-38, 8], [-36, 0], [-28, 0], // thumb
+        [-16, 6], [-16, -14], [-15, -28], [-8, -34], [-1, -28], [0, -14], [0, -6],
+        [6, -10], [13, -6], [15, -3], [20, -7], [26, -3], [28, 1], [33, -1], [37, 5],
+        [36, 18], [31, 29], [25, 37], [-11, 37], [-18, 28],
+        [-27, 17], [-34, 8], [-32, 1], [-25, 1],
       ], 3), { fill: '#ffdcbc', seed: 102, boil: b, lw: 5, amp: 0.35 });
-      D.line(ctx, [[1, -4], [1, 8]], { seed: 104, boil: b, lw: 4, passes: 1 });
-      D.line(ctx, [[17, 0], [17, 9]], { seed: 105, boil: b, lw: 4, passes: 1 });
-      D.line(ctx, [[32, 5], [32, 12]], { seed: 106, boil: b, lw: 4, passes: 1 });
+      for (const [x, y0, y1] of [[0, -4, 9], [14.5, -2, 9], [28, 2, 10]]) D.line(ctx, [[x, y0], [x, y1]], { seed: 104 + x, boil: b, lw: 4, passes: 1 });
     },
     close(ctx, o) {
       // X that closes a panel (ink coloured, so it follows light / dark)
