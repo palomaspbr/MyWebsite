@@ -110,6 +110,7 @@
         'form.whatsapp': '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Send via WhatsApp',
         'form.email': '<i class="fa-regular fa-envelope" aria-hidden="true"></i> Send by email',
         'footer.data': '<a href="/">palomaliz.com.br</a> · <a href="/customprojects/parkour/">Parkour</a> · Instagram data from the last 30 days, up to Dec 15, 2026',
+        'footer.privacy': '<a href="/privacidade/#english">Privacy policy</a>',
     };
     // Message sent through WhatsApp / e-mail, in the visitor's language.
     const MSG = {
