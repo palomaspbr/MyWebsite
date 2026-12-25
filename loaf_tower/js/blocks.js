@@ -9,7 +9,7 @@
   const CELL = 66, BX = 360 - (COLS * CELL) / 2, BY = 206;
   const TRAY_Y = 946, SLOTS = [134, 360, 586], SLOT_W = 214, SLOT_H = 236;
   const trayCell = (I) => Math.min(52, 196 / Math.max(I.w, I.h)); // small pieces are shown bigger
-  const LIFT = 56; // the held piece sits this many px above the finger (under one square), so a one-row piece shows (mouse: 0)
+  const LIFT = 80; // the held piece sits this many px above the finger (a bit over one square), so a one-row piece shows (mouse: 0)
   const STICK = 0.18; // the landing spot only changes when another one is closer by this much (squares): no flicker
   const GRAB = 0.07, LAND = 0.11, GLIDE = 0.24; // seconds: growing into the hand, snapping into place, back to the tray
   const SNAP = 0.95; // how far (in squares) a piece may be from a free spot and still land there
