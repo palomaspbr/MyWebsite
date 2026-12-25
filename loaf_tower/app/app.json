@@ -1,8 +1,8 @@
 {
- "version": 10,
- "versionName": "1.9",
- "size": 1022328,
- "sha256": "1a661d25a8f4d84759d8c5a29f6df16701a5569de5ebc6117e3844ee85e01e1d",
+ "version": 11,
+ "versionName": "1.10",
+ "size": 1023496,
+ "sha256": "e3f66261019f7c21231276c7383d7c834d54f9bf74d86af9c4e5048efb532ef5",
  "apk": "loaf-tower.apk",
  "built": "2026-12-25"
 }

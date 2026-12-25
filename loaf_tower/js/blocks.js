@@ -9,7 +9,9 @@
   const CELL = 66, BX = 360 - (COLS * CELL) / 2, BY = 206;
   const TRAY_Y = 946, SLOTS = [134, 360, 586], SLOT_W = 214, SLOT_H = 236;
   const trayCell = (I) => Math.min(52, 196 / Math.max(I.w, I.h)); // small pieces are shown bigger
-  const LIFT = 84; // px between a finger and the piece above it (a mouse holds the piece itself)
+  const LIFT = 16; // the held piece is centred on the finger, this many px higher so its top peeks out (mouse: 0)
+  const STICK = 0.18; // the landing spot only changes when another one is closer by this much (squares): no flicker
+  const GRAB = 0.07, LAND = 0.11, GLIDE = 0.24; // seconds: growing into the hand, snapping into place, back to the tray
   const SNAP = 0.95; // how far (in squares) a piece may be from a free spot and still land there
   const COMBO_CAP = 8;
   const COMBO_GAP = 2; // placements without a clear that a combo survives
@@ -250,7 +252,7 @@
     // top left corner (px) of the piece being dragged
     dragPos() {
       const d = this.drag, I = INFO[this.tray[d.slot].id];
-      return [d.x - (I.w * CELL) / 2, d.lift ? d.y - d.lift - I.h * CELL : d.y - (I.h * CELL) / 2];
+      return [d.x - (I.w * CELL) / 2, d.y - d.lift - (I.h * CELL) / 2];
     }
     // the free spot closest to the dragged piece, if one is close enough
     aim() {
@@ -258,10 +260,15 @@
       const [px, py] = this.dragPos();
       const fx = (px - BX) / CELL, fy = (py - BY) / CELL;
       let bestD = SNAP, spot = null;
+      if (d.spot) { // the current spot has a small advantage
+        const far = Math.hypot(d.spot[0] - fx, d.spot[1] - fy);
+        if (far < SNAP + STICK) { spot = d.spot; bestD = Math.min(SNAP, far - STICK); }
+      }
       for (let r = Math.floor(fy); r <= Math.floor(fy) + 1; r++) for (let c = Math.floor(fx); c <= Math.floor(fx) + 1; c++) {
         const dist = Math.hypot(c - fx, r - fy);
         if (dist < bestD && fits(this.grid, id, c, r)) { bestD = dist; spot = [c, r]; }
       }
+      if (spot === d.spot && d.lines !== undefined) return;
       d.spot = spot;
       d.lines = spot ? fullLines(put(this.grid, id, spot[0], spot[1], 1)) : null;
     }
@@ -284,7 +291,12 @@
       else {
         if (type === 'up') { this.drag.x = x; this.drag.y = ty; this.aim(); }
         const d = this.drag;
-        if (type === 'up' && d.spot) { this.drag = null; this.place(d.slot, d.spot[0], d.spot[1]); return; }
+        if (type === 'up' && d.spot) {
+          const [hx, hy] = this.dragPos();
+          this.drag = null;
+          this.place(d.slot, d.spot[0], d.spot[1], [hx - BX - d.spot[0] * CELL, hy - BY - d.spot[1] * CELL]);
+          return;
+        }
         const [px, py] = this.dragPos(), I = INFO[this.tray[d.slot].id]; // no room there: back to the tray
         this.back = this.back.filter((b) => b.slot !== d.slot);
         this.back.push({ slot: d.slot, x: px + (I.w * CELL) / 2, y: py + (I.h * CELL) / 2, t0: this.t });
@@ -294,12 +306,15 @@
     }
 
     /* ---------- a move ---------- */
-    place(slot, c, r) {
+    // from: how far (px) the piece was from its spot when it was let go, so it can slide the rest of the way
+    place(slot, c, r, from) {
       const p = this.tray[slot];
       if (this.state !== 'play' || !p || !fits(this.grid, p.id, c, r)) return false;
       const I = INFO[p.id];
       this.grid = put(this.grid, p.id, c, r, p.fur + 1);
-      for (const [x, y] of I.cells) this.popAt[(r + y) * COLS + c + x] = this.t;
+      const landed = new Set(I.cells.map(([x, y]) => (r + y) * COLS + c + x));
+      for (const i of landed) this.popAt[i] = this.t;
+      this.land = { cells: landed, dx: from ? from[0] : 0, dy: from ? from[1] : 0, t0: this.t };
       this.tray[slot] = null;
       this.back = this.back.filter((b) => b.slot !== slot);
       this.placed++;
@@ -317,11 +332,14 @@
           if (seen.has(i)) return;
           seen.add(i);
           const x = i % COLS, y = Math.floor(i / COLS);
-          this.gone.push({ x: BX + (x + 0.5) * CELL, y: BY + (y + 0.5) * CELL, fur: this.grid[i] - 1, t0: this.t + Math.hypot(x + 0.5 - c - I.w / 2, y + 0.5 - r - I.h / 2) * 0.035 });
+          this.gone.push({ x: BX + (x + 0.5) * CELL, y: BY + (y + 0.5) * CELL, fur: this.grid[i] - 1, mine: landed.has(i), t0: this.t + LAND + Math.hypot(x + 0.5 - c - I.w / 2, y + 0.5 - r - I.h / 2) * 0.032 });
         };
         for (const y of lines.rows) for (let x = 0; x < COLS; x++) mark(y * COLS + x);
         for (const x of lines.cols) for (let y = 0; y < ROWS; y++) mark(y * COLS + x);
         wipe(this.grid, lines);
+        this.sweep = { rows: lines.rows, cols: lines.cols, x: cx, y: cy, t0: this.t + LAND * 0.7 };
+        this.shakeT = this.t + LAND; // a soft bump, stronger for several lines
+        this.shakeA = Math.min(9, 1.5 + lines.n * 2);
         this.sfx('merge', { tier: Math.min(12, 3 + lines.n * 2), combo: this.combo });
         this.sfx('mrrp', { pitch: 1 + Math.random() * 0.3, vol: 0.25 });
         const word = this.combo > 1 ? `${this.L.combo} x${Math.min(COMBO_CAP, this.combo)}!` : lines.n > 1 ? this.L.linesWord(lines.n) : '';
@@ -334,6 +352,7 @@
         this.gap++;
         if (this.gap > COMBO_GAP) this.combo = 0;
         this.sfx('thud', { pitch: 1.7, vol: 0.28 });
+        this.sfx('softpop', { pitch: 0.95 + Math.random() * 0.1, vol: 0.4 });
       }
       this.score += gain;
       this.floats.push({ text: `+${gain}`, x: LT.clamp(cx, 70, 650), y: cy, big: lines.n > 0, t0: this.t });
@@ -358,8 +377,8 @@
       if (this.shown < this.score) this.shown = Math.min(this.score, this.shown + Math.max(1, Math.ceil((this.score - this.shown) / 12)));
       for (const g of this.gone) if (!g.burst && this.t >= g.t0 + 0.16) {
         g.burst = true;
-        for (let k = 0; k < 3; k++) {
-          const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 4;
+        for (let k = 0; k < 4; k++) {
+          const a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 5;
           this.particles.push({ x: g.x, y: g.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 0, max: 0.45 + Math.random() * 0.4, color: FURS[g.fur][0], star: k === 0, rot: Math.random() * 6, size: 4 + Math.random() * 4 });
         }
       }
@@ -367,7 +386,7 @@
       for (const p of this.particles) { p.life += dt; p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.rot += 0.2; }
       this.particles = this.particles.filter((p) => p.life < p.max);
       this.floats = this.floats.filter((f) => this.t - f.t0 < 1);
-      this.back = this.back.filter((b) => this.t - b.t0 < 0.18);
+      this.back = this.back.filter((b) => this.t - b.t0 < GLIDE);
       this.banners = this.banners.filter((b) => this.t - b.t0 < b.dur);
       if (this.state === 'over' && !this.sentOver && this.t - this.overAt > 1.8) {
         this.sentOver = true;
@@ -398,6 +417,9 @@
       if (!over) LT.Render.HudRestart.draw(ctx, this, this.restartBtn, T, boil, L.tapAgain);
       ctx.translate(0, this.offY);
 
+      const shake = T - (this.shakeT == null ? 9e9 : this.shakeT);
+      if (shake > 0 && shake < 0.3) ctx.translate(0, Math.sin(shake * 42) * this.shakeA * (1 - shake / 0.3));
+
       // board
       const W = COLS * CELL, H = ROWS * CELL;
       D.shape(ctx, D.roundRect(W + 22, H + 22, 14, 3).map((p) => [p[0] + 360, p[1] + BY + H / 2]), { fill: LT.PAL.card, seed: 900, boil, lw: 4 });
@@ -418,23 +440,50 @@
         ctx.fillStyle = dark ? `rgba(255,212,59,${0.26 + 0.08 * Math.sin(T * 9)})` : `rgba(255,212,59,${0.5 + 0.12 * Math.sin(T * 9)})`;
         for (const i of lit) ctx.fillRect(BX + (i % COLS) * CELL, BY + Math.floor(i / COLS) * CELL, CELL, CELL);
       }
-      for (let i = 0; i < N; i++) {
-        if (!this.grid[i]) continue;
-        const x = BX + ((i % COLS) + 0.5) * CELL, y = BY + (Math.floor(i / COLS) + 0.5) * CELL;
-        const k = LT.clamp((T - this.popAt[i]) / 0.22, 0, 1), s = k < 1 ? 0.75 + 0.25 * LT.ease.outBack(k) : 1;
+      // the piece just dropped: slides from the finger into its squares, then a tiny squash
+      const land = this.land && T - this.land.t0 < 0.4 ? this.land : null;
+      const slide = land ? 1 - LT.ease.outCubic(LT.clamp((T - land.t0) / LAND, 0, 1)) : 0;
+      const lx = land ? land.dx * slide : 0, ly = land ? land.dy * slide : 0;
+      const squash = land ? LT.clamp((T - land.t0 - LAND * 0.6) / 0.22, 0, 1) : 1;
+      const landS = land ? 1 + 0.04 * slide - 0.09 * Math.sin(squash * Math.PI) : 1;
+      const drawBoardCat = (i) => {
+        const mine = land && land.cells.has(i);
+        const x = BX + ((i % COLS) + 0.5) * CELL + (mine ? lx : 0), y = BY + (Math.floor(i / COLS) + 0.5) * CELL + (mine ? ly : 0);
+        const s = mine ? landS : 1;
         // game over: the cats fall asleep row by row
         const tired = over && T - this.overAt > 0.1 + Math.floor(i / COLS) * 0.1;
         const face = lit.has(i) ? 'happy' : T - this.popAt[i] < 0.7 ? 'happy' : over && !tired ? 'open' : 'sleep';
         drawCell(ctx, this.grid[i] - 1, face, (boil + i) % 4, x, y, CELL * s, tired ? 0.55 : 1, V);
-      }
+      };
+      for (let i = 0; i < N; i++) if (this.grid[i] && !(land && land.cells.has(i))) drawBoardCat(i);
       if (spot) { // where it will land
         const p = this.tray[d.slot], I = INFO[p.id];
-        this.drawPiece(ctx, p, BX + (spot[0] + I.w / 2) * CELL, BY + (spot[1] + I.h / 2) * CELL, CELL, 'happy', 0, dark ? 0.5 : 0.42, V);
+        ctx.save();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = FURS[p.fur][1];
+        ctx.fillStyle = FURS[p.fur][0];
+        for (const [x, y] of I.cells) { // framed squares: still easy to see with the piece right on top
+          ctx.beginPath();
+          ctx.rect(BX + (spot[0] + x) * CELL + 3, BY + (spot[1] + y) * CELL + 3, CELL - 6, CELL - 6);
+          ctx.globalAlpha = dark ? 0.4 : 0.5; ctx.fill();
+          ctx.globalAlpha = 0.95; ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const sw = this.sweep, sk = sw ? (T - sw.t0) / 0.34 : 9;
+      if (sk > 0 && sk < 1) { // a flash that runs along the cleared lines, out from the piece
+        ctx.fillStyle = `rgba(255,224,102,${(dark ? 0.55 : 0.75) * (1 - sk)})`;
+        const e = LT.ease.outCubic(sk);
+        const span = (a, z, at) => [LT.lerp(at, a, e), LT.lerp(at, z, e)];
+        for (const r of sw.rows) { const [a, z] = span(BX, BX + W, sw.x); ctx.fillRect(a, BY + r * CELL, z - a, CELL); }
+        for (const c of sw.cols) { const [a, z] = span(BY, BY + H, sw.y); ctx.fillRect(BX + c * CELL, a, CELL, z - a); }
       }
       for (const g of this.gone) {
         const k = LT.clamp((T - g.t0) / 0.4, 0, 1);
-        drawCell(ctx, g.fur, 'happy', boil, g.x, g.y, CELL * (k < 0.35 ? 1 + k * 0.5 : Math.max(0.02, 1.18 * (1 - (k - 0.35) / 0.65))), 1, V);
+        drawCell(ctx, g.fur, 'happy', boil, g.x + (g.mine ? lx : 0), g.y + (g.mine ? ly : 0), CELL * (k < 0.35 ? 1 + k * 0.5 : Math.max(0.02, 1.18 * (1 - (k - 0.35) / 0.65))), 1, V);
       }
+
+      if (land) for (const i of land.cells) if (this.grid[i]) drawBoardCat(i); // on top of its neighbours while it moves
 
       // tray
       SLOTS.forEach((sx, i) => {
@@ -444,7 +493,7 @@
         const can = fitsSomewhere(this.grid, p.id), inn = LT.clamp((T - this.trayT - i * 0.07) / 0.28, 0, 1);
         const b = this.back.find((q) => q.slot === i);
         if (b) {
-          const k = LT.ease.outCubic(LT.clamp((T - b.t0) / 0.18, 0, 1));
+          const k = LT.ease.outCubic(LT.clamp((T - b.t0) / GLIDE, 0, 1));
           this.drawPiece(ctx, p, LT.lerp(b.x, sx, k), LT.lerp(b.y, TRAY_Y, k), LT.lerp(CELL, trayCell(INFO[p.id]), k), 'open', boil, 1, V);
         } else if (inn > 0) this.drawPiece(ctx, p, sx, TRAY_Y, trayCell(INFO[p.id]) * LT.ease.outBack(inn), can ? 'open' : 'sleep', boil, can ? 1 : 0.38, V); // dimmed: no room for it now
       });
@@ -466,8 +515,13 @@
       }
       if (d) {
         const p = this.tray[d.slot], I = INFO[p.id], [px, py] = this.dragPos();
-        const k = LT.ease.outCubic(LT.clamp((T - d.at) / 0.12, 0, 1));
-        this.drawPiece(ctx, p, LT.lerp(SLOTS[d.slot], px + (I.w * CELL) / 2, k), LT.lerp(TRAY_Y, py + (I.h * CELL) / 2, k), LT.lerp(trayCell(I), CELL, k), 'open', boil, 0.94, V);
+        const k = LT.ease.outCubic(LT.clamp((T - d.at) / GRAB, 0, 1)); // under the finger at once; only its size catches up
+        const x0 = px + (I.w * CELL) / 2, y0 = py + (I.h * CELL) / 2, cell = LT.lerp(trayCell(I), CELL * 1.04, k);
+        ctx.fillStyle = dark ? 'rgba(0,0,0,0.35)' : 'rgba(43,37,32,0.16)'; // lifted off the paper
+        ctx.beginPath();
+        for (const [x, y] of I.cells) ctx.rect(x0 + (x - I.w / 2) * cell + 9, y0 + (y - I.h / 2) * cell + 13, cell - 6, cell - 6);
+        ctx.fill();
+        this.drawPiece(ctx, p, x0, y0, cell, 'open', boil, 0.93, V);
       }
       ctx.translate(0, 246); // words go in the gap between the board and the tray, clear of the +points
       LT.Render.drawBanners(ctx, { banners: this.banners.map((b) => Object.assign({}, b, { k: (T - b.t0) / b.dur })), lang: this.lang }, T, boil, {});
