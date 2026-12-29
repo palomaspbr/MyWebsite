@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://palomaliz.com.br/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/parkour/</loc>
@@ -14,12 +14,15 @@
   </url>
   <url>
     <loc>https://palomaliz.com.br/trips/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/trips/competitions/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/airesearch/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/ren/</loc>
