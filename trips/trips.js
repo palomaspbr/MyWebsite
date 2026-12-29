@@ -52,7 +52,7 @@
 
     function tick(now) {
         if (!playing) return;
-        time += Math.min(0.1, (now - last) / 1000);
+        time += Math.max(0, Math.min(0.1, (now - last) / 1000));
         last = now;
         if (time >= tl.length) { time = tl.length; stop(); return; }
         paint();
@@ -116,7 +116,7 @@
         await globe.loadFlags(list);
         $('play').textContent = 'Play';
         $('play').disabled = $('left').disabled = $('right').disabled = !list.length;
-        $('save').disabled = !list.length || !recorderType();
+        $('save').disabled = !list.length || !(recorderType() || window.VideoEncoder);
         paint();
     }
     /*#endregion*/
@@ -126,11 +126,71 @@
         if (!window.MediaRecorder || !canvas.captureStream) return '';
         return ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
     }
+    /** The good way: every frame is drawn and saved in turn, exactly 1/30 s apart, however slow the device is. */
+    async function makeFrames({ rec, length, shot, say, bits, stopped }) {
+        if (!window.VideoEncoder) return null;
+        const FPS = 30;
+        const base = { width: rec.width, height: rec.height, bitrate: bits, framerate: FPS };
+        let config = null;
+        for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) {
+            const c = { ...base, codec };
+            if ((await VideoEncoder.isConfigSupported(c).catch(() => ({}))).supported) { config = c; break; }
+        }
+        if (!config) return null;
+        const { Muxer, ArrayBufferTarget } = await import('/trips/vendor/mp4-muxer.mjs');
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({ target, fastStart: 'in-memory', video: { codec: 'avc', width: rec.width, height: rec.height, frameRate: FPS } });
+        let broken = null;
+        const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { broken = e; } });
+        encoder.configure(config);
+        const pause = () => new Promise((r) => { setTimeout(r); });
+        const total = Math.floor(length * FPS);
+        for (let i = 0; i < total; i++) {
+            if (stopped()) { encoder.close(); return null; }
+            shot(i / FPS);
+            const frame = new VideoFrame(rec, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+            encoder.encode(frame, { keyFrame: i % 60 === 0 });
+            frame.close();
+            say(`Making the video: ${Math.floor(i / total * 10) * 10}%`);
+            do { await pause(); } while (encoder.encodeQueueSize > 3 && !broken);
+            if (broken) throw broken;
+        }
+        await encoder.flush();
+        encoder.close();
+        muxer.finalize();
+        return new Blob([target.buffer], { type: 'video/mp4' });
+    }
+
+    /** For browsers without VideoEncoder: record while it plays. */
+    async function recordLive({ rec, length, shot, say, bits, stopped }) {
+        const type = recorderType();
+        if (!type) return null;
+        const recorder = new MediaRecorder(rec.captureStream(30), { mimeType: type, videoBitsPerSecond: bits });
+        const parts = [];
+        recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+        const finished = new Promise((r) => { recorder.onstop = r; });
+        shot(0);
+        recorder.start(1000);
+        let t = 0, prev = performance.now();
+        await new Promise((done) => {
+            (function frame(now) {
+                t += Math.max(0, Math.min(0.1, (now - prev) / 1000)); // a hidden tab pauses instead of jumping
+                prev = now;
+                if (stopped() || t >= length) { done(); return; }
+                shot(t);
+                say(`Recording, keep this page open: ${Math.ceil((length - t) / 5) * 5} s left`);
+                requestAnimationFrame(frame);
+            })(prev);
+        });
+        recorder.stop();
+        await finished;
+        return new Blob(parts, { type: type.split(';')[0] });
+    }
+
     let cancelSave = null;
     $('save').addEventListener('click', async () => {
         if (cancelSave) { cancelSave(); return; }
         if (playing) stop();
-        const type = recorderType();
         const big = window.matchMedia('(min-width: 900px) and (pointer: fine)').matches;
         const rec = document.createElement('canvas');
         rec.width = big ? 1080 : 720;
@@ -138,37 +198,25 @@
         const rctx = rec.getContext('2d');
         const story = T.buildTimeline(ofYear(), true);
         const opts = { story: true, title: `Trips of ${year}` };
-        const recorder = new MediaRecorder(rec.captureStream(30), { mimeType: type, videoBitsPerSecond: big ? 8e6 : 5e6 });
-        const parts = [];
-        let cancelled = false, wake = null;
-        recorder.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
-        const finished = new Promise((r) => { recorder.onstop = r; });
+        let cancelled = false, wake = null, blob = null;
         busy = true;
         cancelSave = () => { cancelled = true; };
         $('save').textContent = 'Cancel';
         $('play').disabled = $('left').disabled = $('right').disabled = true;
         try { wake = await navigator.wakeLock.request('screen'); } catch (e) { /* not supported */ }
-        globe.draw(rctx, story, 0, opts);
-        recorder.start(1000);
-        let t = 0, prev = performance.now();
-        await new Promise((done) => {
-            (function frame(now) {
-                t += Math.max(0, Math.min(0.1, (now - prev) / 1000)); // a hidden tab pauses instead of jumping
-                prev = now;
-                if (cancelled || t >= story.length) { done(); return; }
-                globe.draw(rctx, story, t, opts);
-                ctx.setTransform(1, 0, 0, 1, 0, 0);
-                ctx.fillStyle = '#0b1230';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                const s = canvas.height / rec.height;
-                ctx.drawImage(rec, (canvas.width - rec.width * s) / 2, 0, rec.width * s, canvas.height);
-                const left = `Recording, keep this page open: ${Math.ceil(story.length - t)} s left`;
-                if (Math.ceil(story.length - t) % 5 === 0 && $('save-msg').textContent !== left) $('save-msg').textContent = left;
-                requestAnimationFrame(frame);
-            })(prev);
-        });
-        recorder.stop();
-        await finished;
+        const speed = story.length > 59 && story.length < 80 ? story.length / 59 : 1; // a story holds 60 s: a little faster rather than cut
+        const shot = (t) => {
+            globe.draw(rctx, story, t * speed, opts);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.fillStyle = '#0b1230';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const s = canvas.height / rec.height;
+            ctx.drawImage(rec, (canvas.width - rec.width * s) / 2, 0, rec.width * s, canvas.height);
+        };
+        const say = (text) => { if ($('save-msg').textContent !== text) $('save-msg').textContent = text; };
+        const job = { rec, length: story.length / speed, shot, say, bits: big ? 10e6 : 6e6, stopped: () => cancelled };
+        try { blob = await makeFrames(job); } catch (e) { console.warn('video frame by frame failed, recording instead', e); }
+        if (!blob && !cancelled) blob = await recordLive(job);
         if (wake) wake.release().catch(() => {});
         busy = false;
         cancelSave = null;
@@ -176,8 +224,8 @@
         $('play').disabled = $('left').disabled = $('right').disabled = false;
         paint();
         if (cancelled) { $('save-msg').textContent = 'Cancelled.'; return; }
-        const blob = new Blob(parts, { type: type.split(';')[0] });
-        const ext = type.includes('mp4') ? 'mp4' : 'webm';
+        if (!blob) { $('save-msg').textContent = 'The video did not work in this browser. Try Chrome or Safari.'; return; }
+        const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
         const a = el('a', { href: URL.createObjectURL(blob), download: `trips-${year}.${ext}`, textContent: 'Download it again' });
         a.click();
         $('save-msg').replaceChildren(`Video saved (${ext.toUpperCase()}, ready for a story). `, a);

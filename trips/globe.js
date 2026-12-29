@@ -18,6 +18,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const mix = (a, b, p) => a + (b - a) * p;
     const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+    const glide = (p) => p * p * p * (p * (p * 6 - 15) + 10); // starts and stops very softly, for the camera
     const vec = (s) => [Math.cos(s.lat * RAD) * Math.cos(s.lon * RAD), Math.cos(s.lat * RAD) * Math.sin(s.lon * RAD), Math.sin(s.lat * RAD)];
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
@@ -31,6 +32,9 @@
     }
     const legKm = (a, b) => angle(vec(a), vec(b)) * EARTH_KM;
     /*#endregion*/
+
+    /** How close the camera gets for a leg of d radians. room = part of the picture the globe fills at zoom 1. */
+    const zoomOf = (d, room) => clamp(0.72 / (room * Math.sin(Math.min(Math.PI / 2, d * 0.62))), 1, d < SHORT ? 120 : 6);
 
     /*#region Trip facts*/
     const sameCity = (a, b) => a.city === b.city && a.cc === b.cc;
@@ -63,9 +67,11 @@
                 add({ type: 'leg', trip, ti, i, mode, a, b, d: angle(a, b) }, clamp(1.5 + angle(a, b) * 1.3, 1.6, 3.4));
                 const s = trip.stops[i + 1];
                 const place = !s.via && !sameCity(s, trip.stops[0]);
+                // The camera moves on to the next leg at the end of the stop: the bigger the zoom, the longer it takes.
                 const next = trip.stops[i + 2];
-                const nearFar = next && (angle(a, b) < SHORT) !== (angle(b, vec(next)) < SHORT); // time to zoom in or out
-                add({ type: 'hold', trip, ti, i, place, at: b }, place ? 1.9 : nearFar ? 1.7 : 0.75);
+                const zoomBy = next ? Math.abs(Math.log(zoomOf(angle(a, b), 0.9) / zoomOf(angle(b, vec(next)), 0.9))) : 0;
+                const move = Math.max(0.75, 0.6 + 0.55 * zoomBy);
+                add({ type: 'hold', trip, ti, i, place, at: b, move }, (place ? 1.15 : 0) + move);
             });
         });
         if (withFinal) add({ type: 'final' }, 4.5);
@@ -91,7 +97,7 @@
         gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }'));
         gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `
             precision highp float;
-            uniform sampler2D map; uniform vec2 mid; uniform float r; uniform vec3 east, north, face;
+            uniform sampler2D map; uniform vec2 mid; uniform float r; uniform vec2 lonlat;
             void main() {
                 vec2 q = (gl_FragCoord.xy - mid) / r;
                 float d2 = dot(q, q);
@@ -103,8 +109,11 @@
                     return;
                 }
                 float z = sqrt(max(0.0, 1.0 - d2));
-                vec3 w = q.x * east + q.y * north + z * face;
-                vec2 uv = vec2(atan(w.y, w.x) / 6.28318531 + 0.5, 0.5 - asin(clamp(w.z, -1.0, 1.0)) / 3.14159265);
+                // Longitude and latitude counted from the middle of the picture: stays exact when zoomed in.
+                float s0 = sin(lonlat.y), c0 = cos(lonlat.y);
+                float out_ = z * c0 - q.y * s0, up = q.y * c0 + z * s0, flat_ = length(vec2(q.x, out_));
+                float dLon = atan(q.x, out_), dLat = atan(up * c0 - flat_ * s0, flat_ * c0 + up * s0);
+                vec2 uv = vec2((lonlat.x + dLon) / 6.28318531 + 0.5, 0.5 - (lonlat.y + dLat) / 3.14159265);
                 vec3 c = texture2D(map, uv).rgb;
                 c = pow(c, vec3(0.80)) * 1.12;                 // the original is dark
                 c = mix(vec3(0.50, 0.74, 1.0), c, 0.55 + 0.45 * smoothstep(0.0, 0.45, z));
@@ -120,20 +129,21 @@
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D); // no shimmering when far away
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         const u = (n) => gl.getUniformLocation(prog, n);
-        const U = { mid: u('mid'), r: u('r'), east: u('east'), north: u('north'), face: u('face') };
+        const U = { mid: u('mid'), r: u('r'), lonlat: u('lonlat') };
         return function paint(w, h, cam) {
             if (gl.isContextLost()) return null;
             if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
             gl.viewport(0, 0, w, h);
             gl.uniform2f(U.mid, cam.x, h - cam.y);
             gl.uniform1f(U.r, cam.r);
-            gl.uniform3fv(U.east, cam.e);
-            gl.uniform3fv(U.north, cam.n);
-            gl.uniform3fv(U.face, cam.c);
+            gl.uniform2f(U.lonlat, cam.lon, cam.lat);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             return canvas;
         };
@@ -160,7 +170,7 @@
             const c = norm(center);
             const lon = Math.atan2(c[1], c[0]), lat = Math.asin(clamp(c[2], -1, 1));
             return {
-                c, r, x, y,
+                c, r, x, y, lon, lat,
                 e: [-Math.sin(lon), Math.cos(lon), 0],
                 n: [-Math.sin(lat) * Math.cos(lon), -Math.sin(lat) * Math.sin(lon), Math.cos(lat)],
             };
@@ -309,20 +319,43 @@
             ctx.fillText(str, x, y);
         }
 
-        /** City names that don't cover each other. */
+        /** A city name as a little picture: pictures glide by fractions of a pixel, text jumps from pixel to pixel. */
+        const names = new Map();
+        function namePicture(str, size, u) {
+            const key = str + '|' + size;
+            if (names.has(key)) return names.get(key);
+            if (names.size > 200) names.clear();
+            const pic = document.createElement('canvas'), c = pic.getContext('2d'), pad = Math.ceil(4 * u);
+            c.font = `${size}px ${HAND}`;
+            const w = c.measureText(str).width;
+            pic.width = Math.ceil(w) + pad * 2;
+            pic.height = Math.ceil(size * 1.5) + pad * 2;
+            outlined(c, str, pad, pad + size, size, HAND, '#fff', u, 'left');
+            const out = { pic, w, x: pad, y: pad + size };
+            names.set(key, out);
+            return out;
+        }
+
+        /** City names that don't cover each other. A name keeps its side as long as it fits there. */
+        const sides = new WeakMap();
         function labels(ctx, cam, stops, taken, u) {
+            if (!sides.has(ctx)) sides.set(ctx, new Map());
+            const side = sides.get(ctx);
             const size = 19 * u;
             for (const s of stops) {
                 const p = project(cam, vec(s));
                 if (p.z < 0.12) continue;
-                ctx.font = `${size}px ${HAND}`;
-                const w = ctx.measureText(s.city).width, g = 11 * u;
-                for (const [dx, dy] of [[g, size * 0.35], [-g - w, size * 0.35], [-w / 2, -g], [-w / 2, g + size * 0.8]]) {
+                const name = namePicture(s.city, size, u), w = name.w, g = 11 * u;
+                const spots = [[g, size * 0.35], [-g - w, size * 0.35], [-w / 2, -g], [-w / 2, g + size * 0.8]];
+                const had = side.get(s.city) || 0;
+                for (const k of [had, ...[0, 1, 2, 3].filter((n) => n !== had)]) {
+                    const [dx, dy] = spots[k];
                     const r = [p.x + dx, p.y + dy - size * 0.85, w, size * 1.1];
                     if (r[0] < 4 || r[0] + w > ctx.canvas.width - 4) continue;
                     if (taken.some((q) => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1])) continue;
                     taken.push(r);
-                    outlined(ctx, s.city, r[0], p.y + dy, size, HAND, '#fff', u, 'left');
+                    side.set(s.city, k);
+                    ctx.drawImage(name.pic, r[0] - name.x, p.y + dy - name.y);
                     break;
                 }
             }
@@ -388,7 +421,7 @@
             const midY = story ? H * 0.5 : H * 0.53;
             const half = Math.min(W, H) / 2;
             const R0 = half * (story ? 0.94 : 0.86);
-            const zoomFor = (d) => clamp(half * 0.72 / (R0 * Math.sin(Math.min(Math.PI / 2, d * 0.62))), 1, d < SHORT ? 120 : 6);
+            const zoomFor = (d) => zoomOf(d, R0 / half);
             const { seg, p } = st;
             const legs = tl.segs.filter((s) => s.type === 'leg');
             const nextLeg = legs.find((l) => l.start >= seg.start + seg.dur - 1e-6);
@@ -400,12 +433,15 @@
                 zoom = zoomFor(seg.d);
             } else if (seg.type === 'final') {
                 const from = prevLeg ? prevLeg.b : mid;
-                const q = ease(clamp(p * seg.dur / 1.8, 0, 1));
+                const q = glide(clamp(p * seg.dur / 2.8, 0, 1));
                 center = slerp(from, mid, q);
-                zoom = mix(prevLeg ? zoomFor(prevLeg.d) : 1, 1, q);
+                zoom = Math.exp(mix(Math.log(prevLeg ? zoomFor(prevLeg.d) : 1), 0, q));
             } else {
+                // One single move from the last leg to the next, also across the title of the next trip.
                 const a = prevLeg || nextLeg, b = nextLeg || prevLeg;
-                const q = ease(clamp(seg.place ? (p - 0.55) / 0.45 : p, 0, 1));
+                const stay = seg.type === 'hold' ? seg : tl.segs[tl.segs.indexOf(seg) - 1];
+                const from0 = stay ? stay.start + stay.dur - stay.move : 0;
+                const q = nextLeg && prevLeg ? glide(clamp((t - from0) / (nextLeg.start - from0), 0, 1)) : 0;
                 const from = seg.at || (prevLeg ? prevLeg.b : b.a);
                 center = slerp(from, nextLeg ? nextLeg.a : from, q);
                 zoom = Math.exp(mix(Math.log(zoomFor(a.d)), Math.log(nextLeg ? zoomFor(b.d) : zoomFor(a.d)), q));
@@ -431,7 +467,12 @@
             ctx.strokeStyle = 'rgba(255,253,246,0.9)';
             ctx.lineWidth = 1.5 * u;
             ctx.lineJoin = 'round';
-            st.visitedCc.forEach((cc) => fillCountry(ctx, cam, cc));
+            st.visitedCc.forEach((cc) => { // the colour comes in softly
+                const first = st.done.find((l) => { const s = l.trip.stops[l.i + 1]; return s.cc === cc && !s.via && !sameCity(s, l.trip.stops[0]); });
+                ctx.globalAlpha = first ? ease(clamp((t - first.start - first.dur) / 0.8, 0, 1)) : 1;
+                fillCountry(ctx, cam, cc);
+            });
+            ctx.globalAlpha = 1;
 
             // Routes, cities, vehicle
             st.done.forEach((l) => route(ctx, cam, l, 1, u, false));
@@ -465,11 +506,12 @@
             if (cardAt) {
                 const q = project(cam, vec(cardAt));
                 const x = clamp((seg.place ? p * seg.dur / 0.3 : p * seg.dur / 0.2), 0, 1);
-                const out = clamp((1 - p) * seg.dur / 0.2, 0, 1);
+                const out = clamp((1 - p) * seg.dur / 0.35, 0, 1);
                 if (q.z > 0) card(ctx, cardAt, !seg.place, q.x, q.y, u, ease(Math.min(x, out)) || 0.001);
             }
 
             texts(ctx, W, H, u, st, tl, opts);
+            st.cam = cam;
             return st;
         }
 
