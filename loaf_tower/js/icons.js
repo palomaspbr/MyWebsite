@@ -87,6 +87,17 @@
       D.shape(ctx, D.ellipse(9, 9, 10, 0, 0), { fill: '#fffdf5', seed: 26, boil: b, lw: 4 });
       if (o.off) strike(ctx, b);
     },
+    vibrate(ctx, o) {
+      // a phone buzzing: little waves on both sides
+      const b = o.boil;
+      D.shape(ctx, D.roundRect(36, 62, 9, 3), { fill: '#3e3946', seed: 221, boil: b, lw: 4.5 });
+      D.shape(ctx, D.roundRect(24, 40, 4, 2).map((p) => [p[0], p[1] - 4]), { fill: '#96f2d7', seed: 222, boil: b, lw: 3 });
+      [-1, 1].forEach((s, i) => {
+        D.line(ctx, [[s * 28, -16], [s * 33, -5], [s * 28, 5], [s * 33, 16]], { seed: 223 + i, boil: b, lw: 4.5 });
+        D.line(ctx, [[s * 40, -9], [s * 44, 0], [s * 40, 9]], { seed: 225 + i, boil: b, lw: 4 });
+      });
+      if (o.off) strike(ctx, b);
+    },
     home(ctx, o) {
       const b = o.boil;
       D.shape(ctx, poly([[22, -32], [32, -32], [32, -10], [22, -18]]), { fill: '#c99a62', seed: 31, boil: b, lw: 4.5 });

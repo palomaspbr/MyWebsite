@@ -69,11 +69,12 @@
         <button id="btn-clip" class="btn yellow"><i data-icon="clip"></i> <span data-i18n="clip"></span></button>
         <div class="row">
           <button id="btn-again" class="btn"></button>
+          <button id="btn-retry" class="btn hidden" data-i18n="retry"></button>
           <button id="btn-share" class="btn" data-i18n="share"></button>
         </div>
         <div class="row">
-          <button id="btn-menu" class="btn small-btn" data-i18n="menu"></button>
           <button id="btn-over-levels" class="btn small-btn hidden" data-i18n="levels"></button>
+          <button id="btn-menu" class="btn small-btn" data-i18n="menu"></button>
           <button id="btn-over-dex" class="btn small-btn"><span data-i18n="catdex"></span> <span class="dex-count2"></span></button>
         </div>
       </div>
@@ -111,6 +112,9 @@
         </button>
         <button id="btn-sfx-toggle" class="btn toggle-row">
           <i data-icon="sfx" class="t-ico"></i><span class="t-label" data-i18n="sfx"></span><span class="t-state"></span>
+        </button>
+        <button id="btn-haptics-toggle" class="btn toggle-row hidden">
+          <i data-icon="vibrate" class="t-ico"></i><span class="t-label" data-i18n="haptics"></span><span class="t-state"></span>
         </button>
         <button id="btn-dark-toggle" class="btn toggle-row">
           <i data-icon="moon" class="t-ico"></i><span class="t-label" data-i18n="darkMode"></span><span class="t-state"></span>
@@ -203,6 +207,7 @@
   <script src="js/cats.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/haptics.js"></script>
   <script src="js/game.js"></script>
   <script src="js/render.js"></script>
   <script src="js/clip.js"></script>

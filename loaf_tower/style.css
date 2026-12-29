@@ -265,6 +265,7 @@ canvas#game {
 /* ---- audio menu ---- */
 #audio { background: var(--veil); }
 .toggle-row { display: flex; align-items: center; gap: 0.5em; width: 92%; text-align: left; font-size: min(3.6vh, 6.4vw); }
+#audio .toggle-row { font-size: min(3vh, 5.8vw); padding: 0.2em 0.9em; } /* six rows + buttons fit a 640 px tall phone */
 .toggle-row .t-ico { width: 1.7em; height: 1.7em; }
 .toggle-row .t-label { flex: 1; }
 .toggle-row .t-state { display: flex; align-items: center; gap: 0.25em; font-family: 'Patrick Hand', cursive; font-size: 0.75em; color: var(--green-text); }

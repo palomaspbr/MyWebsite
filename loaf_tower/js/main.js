@@ -37,6 +37,8 @@
   const wasMuted = store.get('muted', false); // older versions had one mute switch
   audio.musicOn = store.get('musicOn', !wasMuted);
   audio.sfxOn = store.get('sfxOn', !wasMuted);
+  const haptics = new LT.Haptics();
+  haptics.on = store.get('hapticsOn', true);
   const CALM = { keys: 1, bass: 1, mel: 1, drums: 0 };
   const musicParts = (id) => (id === 'yarn' || id === 'tiles' || id === 'mahjong' || id === 'naps' || id === 'blocks' ? CALM : null);
 
@@ -124,6 +126,8 @@
     };
     set('btn-music-toggle', 'music', audio.musicOn);
     set('btn-sfx-toggle', 'sfx', audio.sfxOn);
+    show('btn-haptics-toggle', haptics.supported); // only on devices that can vibrate
+    set('btn-haptics-toggle', 'vibrate', haptics.on);
     // dark mode row: only when /static/theme.js is there to switch (and remember) the page theme
     show('btn-dark-toggle', !!window.SiteTheme);
     set('btn-dark-toggle', LT.Theme.dark ? 'moon' : 'sun', LT.Theme.dark, {});
@@ -226,7 +230,7 @@
 
   function show(id, on) { $(id).classList.toggle('hidden', !on); }
 
-  const common = () => ({ lang, dex, onSfx: (name, o) => audio.play(name, o), onEvent: onGameEvent });
+  const common = () => ({ lang, dex, onSfx: (name, o) => { audio.play(name, o); if (mode === 'play') haptics.sfx(current, name, o); }, onEvent: onGameEvent });
 
   function newTower(demo) {
     game = new LT.Game(Object.assign(common(), { best, demo }));
@@ -345,6 +349,7 @@
     if (o.skull) $('over-culprit').appendChild(LT.Icons.img('skull', {}, 'inline'));
     $('over-height').textContent = o.line3 || '';
     $('btn-again').textContent = o.again;
+    show('btn-retry', !!o.retry); // solved a level: play the same one again
     show('btn-clip', !!o.clip);
     show('btn-over-levels', current === 'yarn' || current === 'tiles' || current === 'mahjong' || current === 'naps');
     updateTitle();
@@ -438,7 +443,7 @@
       line1: l.solvedLine(sum.level),
       line2: newCatsLine(sum.unlocked),
       line3: l.movesLine(sum.moves, sum.hints),
-      again: l.nextLevel,
+      again: l.nextLevel, retry: true,
     });
   }
 
@@ -453,7 +458,7 @@
       line1: l.solvedLine(sum.level),
       line2: newCatsLine(sum.unlocked),
       line3: l.hintsLine(sum.hints),
-      again: l.nextLevel,
+      again: l.nextLevel, retry: true,
     });
   }
 
@@ -480,7 +485,7 @@
       line1: l.clearedLine(sum.level),
       line2: newCatsLine(sum.unlocked),
       line3: l.tilesLine(sum.undos, sum.shuffles),
-      again: l.nextLevel,
+      again: l.nextLevel, retry: true,
     });
   }
 
@@ -490,6 +495,11 @@
     else if (current === 'tiles') startMode('tiles', lastSummary && lastSummary.mode === 'tiles' && lastSummary.won ? tilePlaying + 1 : tilePlaying);
     else if (current === 'mahjong') startMode('mahjong', lastSummary && lastSummary.mode === 'mahjong' && lastSummary.won ? mjPlaying + 1 : mjPlaying);
     else startMode(current);
+  }
+
+  // "Retry" on the solved panel: the same level again (after a loss the main button already does that)
+  function retry() {
+    startMode(current, current === 'yarn' ? yarnPlaying : current === 'naps' ? napPlaying : current === 'mahjong' ? mjPlaying : tilePlaying);
   }
 
   /* ---------- level menu (Yarn Lines and Meow Match) ---------- */
@@ -959,6 +969,7 @@
   document.addEventListener('pointerdown', (e) => {
     const b = e.target.closest && e.target.closest('.btn');
     if (!b) return;
+    haptics.play('tick');
     audio.init();
     audio.play('tap', { pitch: b.classList.contains('big') || b.classList.contains('yellow') ? 0.85 : 1 + Math.random() * 0.08 });
   });
@@ -975,6 +986,7 @@
   $('lv-tab-easy').onclick = () => openLevels('tiles');
   $('lv-tab-mj').onclick = () => openLevels('mahjong');
   $('btn-again').onclick = again;
+  $('btn-retry').onclick = retry;
   $('btn-menu').onclick = backToMenu;
   $('btn-home').onclick = (e) => { e.stopPropagation(); backToMenu(); };
   $('btn-share').onclick = shareScore;
@@ -1033,6 +1045,13 @@
     store.set('sfxOn', audio.sfxOn);
     if (audio.sfxOn) audio.play('tap');
     updateTitle();
+  };
+
+  $('btn-haptics-toggle').onclick = () => {
+    haptics.on = !haptics.on;
+    store.set('hapticsOn', haptics.on);
+    haptics.play('heavy'); // feel it right away
+    updateAudioMenu();
   };
 
   const leaving = () => { saveSolved(); saveMerge(); saveBlocks(); liveRecord(Infinity); LT.Board.sync(bests()); LT.Board.flush(); };
