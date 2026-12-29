@@ -41,6 +41,22 @@ PAGES = [
               'from any browser on your home network. Free download, MIT license.',
          card=dict(kind='notebook', title='Remote Desktop', text='Control your PC from any browser. Free download.',
                    photos=['static/media/remotedesktop/card.png'])),
+    dict(path='/trips/', file='trips/index.html', lang='en_US', slug='trips',
+         title='Trips of the Year · Paloma Liz',
+         desc="Paloma Liz's trips of the year on a satellite globe: press play and a little plane flies the route, "
+              'with the cities, countries and kilometres flown.',
+         card=dict(kind='notebook', title='Trips of the Year', text='One globe, one year, one little plane',
+                   photos=['static/media/trips/card.png'])),
+    dict(path='/trips/competitions/', file='trips/competitions/index.html', lang='en_US', slug='competitions',
+         title='Competitions of the Year · Paloma Liz',
+         desc="A map of Paloma Liz's 2026 parkour season: every competition in order, with the cities and the results.",
+         image='trips.jpg'),
+    dict(path='/customprojects/airesearch/', file='customprojects/airesearch/index.html', lang='en_US', slug='airesearch',
+         title='AI Research · Paloma Liz',
+         desc='What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, '
+              'side income, this website, an assistant and big projects.',
+         card=dict(kind='notebook', title='AI Research', text='What happens when AI meets real projects',
+                   photos=['static/media/airesearch/card.png'])),
     dict(path='/customprojects/ren/', file='customprojects/ren/index.html', lang='en_US', slug='ren',
          title='Ren · My AI assistant on WhatsApp · Paloma Liz',
          desc='Ren is my AI assistant on WhatsApp: type /ren in any chat. Built with Claude, Gemini and Baileys, '

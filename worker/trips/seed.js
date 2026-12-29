@@ -1,0 +1,19 @@
+/* The first trips on /trips/, written to the database once, the first time the page is opened.
+   After that Paloma edits them on the site and this file is no longer read.
+   Only what the public page shows: city, country and month. No dates, flight numbers or places stayed. */
+
+const SP = { city: 'São Paulo', cc: 'BR', lat: -23.55, lon: -46.64 };
+const LISBON = { city: 'Lisbon', cc: 'PT', lat: 38.73, lon: -9.15, via: true };
+const BRUSSELS = { city: 'Brussels', cc: 'BE', lat: 50.85, lon: 4.35 };
+const LONDON = { city: 'London', cc: 'GB', lat: 51.51, lon: -0.13, via: true };
+const DALLAS = { city: 'Dallas', cc: 'US', lat: 32.78, lon: -96.81, via: true };
+const VANCOUVER = { city: 'Vancouver', cc: 'CA', lat: 49.25, lon: -123.12 };
+const BRASILIA = { city: 'Brasília', cc: 'BR', lat: -15.78, lon: -47.93 };
+const RIO = { city: 'Rio de Janeiro', cc: 'BR', lat: -22.91, lon: -43.18 };
+
+export const SEED = [
+  { title: 'Belgium', year: 2026, month: 4, stops: [SP, LISBON, BRUSSELS, LONDON, SP], modes: ['flight', 'flight', 'flight', 'flight'] },
+  { title: 'Canada', year: 2026, month: 8, stops: [SP, DALLAS, VANCOUVER, DALLAS, SP], modes: ['flight', 'flight', 'flight', 'flight'] },
+  { title: 'Brasília', year: 2026, month: 10, stops: [SP, BRASILIA, SP], modes: ['flight', 'flight'] },
+  { title: 'Rio de Janeiro', year: 2026, month: 11, stops: [SP, RIO, SP], modes: ['bus', 'car'] },
+];

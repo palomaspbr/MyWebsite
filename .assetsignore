@@ -10,3 +10,4 @@ worker
 tests
 README.md
 tools
+.dev.vars

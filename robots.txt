@@ -9,5 +9,6 @@ Disallow: /karaoke/api/
 Disallow: /latex/api/
 Disallow: /mydrive/api/
 Disallow: /painel/api/
+Disallow: /trips/api/
 
 Sitemap: https://palomaliz.com.br/sitemap.xml

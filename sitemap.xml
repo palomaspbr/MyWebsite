@@ -2,38 +2,48 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://palomaliz.com.br/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/parkour/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/remotedesktop/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://palomaliz.com.br/trips/</loc>
+  </url>
+  <url>
+    <loc>https://palomaliz.com.br/trips/competitions/</loc>
+  </url>
+  <url>
+    <loc>https://palomaliz.com.br/customprojects/airesearch/</loc>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/ren/</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/steamgame/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/theisland/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/thiswebsite/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/customprojects/treasureisland/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/mediakit/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/latex/</loc>
@@ -41,6 +51,7 @@
   </url>
   <url>
     <loc>https://palomaliz.com.br/mycommute/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/karaoke/</loc>
@@ -48,7 +59,7 @@
   </url>
   <url>
     <loc>https://palomaliz.com.br/loaf_tower/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://palomaliz.com.br/jiujitsu/</loc>

@@ -5,6 +5,7 @@
 // /painel/api/* (visitor log + private panel, worker/painel/; secret PAINEL_PASSWORD set in the dashboard)
 // and /agente/api/* (Ren agent panel <-> VM mailbox, worker/agente/; secrets AGENTE_PASSWORD and AGENTE_TOKEN).
 // /mycommute/api/* is MyCommute live bus arrivals (worker/mycommute/; secret SPTRANS_TOKEN).
+// /trips/api/* is Trips of the Year (worker/trips/; same login as MyDrive: secret MYDRIVE_PASSWORD).
 // Free plan only: static asset requests are free and unlimited; only API calls count as Worker requests.
 {
   "$schema": "https://unpkg.com/wrangler@4.158.0/config-schema.json",
@@ -15,7 +16,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*", "/painel/api/*", "/agente/api/*", "/mycommute/api/*"],
+    "run_worker_first": ["/jiujitsu/api/*", "/loaf_tower/api/*", "/karaoke/api/*", "/latex/api/*", "/mydrive/api/*", "/painel/api/*", "/agente/api/*", "/mycommute/api/*", "/trips/api/*"],
     "not_found_handling": "404-page"
   },
   "d1_databases": [
@@ -34,7 +35,8 @@
       { "name": "LATEX_ROOM", "class_name": "LatexRoom" },
       { "name": "MYDRIVE", "class_name": "MyDriveStore" },
       { "name": "VISITS", "class_name": "VisitsStore" },
-      { "name": "AGENTE", "class_name": "AgenteStore" }
+      { "name": "AGENTE", "class_name": "AgenteStore" },
+      { "name": "TRIPS", "class_name": "TripsStore" }
     ]
   },
   "migrations": [
@@ -42,6 +44,7 @@
     { "tag": "latex-v1", "new_sqlite_classes": ["LatexRoom"] },
     { "tag": "mydrive-v1", "new_sqlite_classes": ["MyDriveStore"] },
     { "tag": "painel-v1", "new_sqlite_classes": ["VisitsStore"] },
-    { "tag": "agente-v1", "new_sqlite_classes": ["AgenteStore"] }
+    { "tag": "agente-v1", "new_sqlite_classes": ["AgenteStore"] },
+    { "tag": "trips-v1", "new_sqlite_classes": ["TripsStore"] }
   ]
 }

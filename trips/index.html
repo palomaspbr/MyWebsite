@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- seo -->
+    <title>Trips of the Year · Paloma Liz</title>
+    <meta name="description" content="Paloma Liz&#x27;s trips of the year on a satellite globe: press play and a little plane flies the route, with the cities, countries and kilometres flown.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://palomaliz.com.br/trips/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Paloma Liz">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Trips of the Year · Paloma Liz">
+    <meta property="og:description" content="Paloma Liz&#x27;s trips of the year on a satellite globe: press play and a little plane flies the route, with the cities, countries and kilometres flown.">
+    <meta property="og:url" content="https://palomaliz.com.br/trips/">
+    <meta property="og:image" content="https://palomaliz.com.br/static/og/trips.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Trips of the Year · Paloma Liz · palomaliz.com.br">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Trips of the Year · Paloma Liz">
+    <meta name="twitter:description" content="Paloma Liz&#x27;s trips of the year on a satellite globe: press play and a little plane flies the route, with the cities, countries and kilometres flown.">
+    <meta name="twitter:image" content="https://palomaliz.com.br/static/og/trips.jpg">
+    <meta name="twitter:image:alt" content="Trips of the Year · Paloma Liz · palomaliz.com.br">
+    <script src="/static/visit.js" defer></script>
+    <!-- /seo -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/theme.js"></script>
+    <link rel="stylesheet" href="/trips/trips.css">
+    <script src="/trips/globe.js" defer></script>
+    <script src="/trips/trips.js" defer></script>
+</head>
+<body>
+<div id="wrapper">
+    <header class="site-top">
+        <a class="btn" href="/">← Back</a>
+        <a class="brand" href="/">Paloma Liz</a>
+    </header>
+    <main>
+        <h1 class="page-title">Trips of the Year</h1>
+        <p>Everywhere I went this year, on one globe. Press play to fly along.</p>
+        <nav class="links-row" aria-label="Trips and competitions">
+            <a class="chip" href="/trips/" aria-current="page">Trips</a>
+            <a class="chip" href="/trips/competitions/">Competitions map</a>
+        </nav>
+
+        <div id="years" class="links-row" role="group" aria-label="Year" hidden></div>
+
+        <section aria-labelledby="globe-title">
+            <h2 id="globe-title">My year</h2>
+            <div class="globe-photo">
+                <canvas id="globe" role="img" aria-label="Globe with my trips"></canvas>
+                <p id="globe-msg" class="globe-msg" role="status">Loading the globe…</p>
+            </div>
+            <div class="globe-buttons">
+                <button type="button" class="btn primary" id="play" disabled>Play</button>
+                <button type="button" class="btn" id="left" aria-label="Turn the globe left" disabled>◀</button>
+                <button type="button" class="btn" id="right" aria-label="Turn the globe right" disabled>▶</button>
+                <button type="button" class="btn" id="save" disabled>Save as a video</button>
+            </div>
+            <p id="save-msg" class="muted" role="status"></p>
+            <dl class="counters">
+                <div class="sketch"><dt>countries</dt><dd id="n-countries">0</dd></div>
+                <div class="sketch"><dt>cities</dt><dd id="n-cities">0</dd></div>
+                <div class="sketch"><dt>km flown</dt><dd id="n-km">0</dd></div>
+            </dl>
+            <p class="muted small">Distances are straight lines between cities, so they are approximate. Connections don't count as cities, and trips by road don't count as km flown.</p>
+        </section>
+
+        <section aria-labelledby="list-title">
+            <h2 id="list-title">The trips</h2>
+            <div class="owner-bar" id="owner-bar" hidden>
+                <button type="button" class="btn primary" id="add">Add a trip</button>
+                <button type="button" class="btn" id="logout">Sign out</button>
+            </div>
+            <p id="list-msg" role="status"></p>
+            <ol id="trips" class="trips"></ol>
+        </section>
+
+        <p class="muted small credits">Satellite picture: NASA Blue Marble. Country shapes: Natural Earth. City list: <a href="https://www.geonames.org/" rel="noopener" target="_blank">GeoNames</a> (CC BY 4.0). Flags: flag-icons (MIT).</p>
+        <p id="signin-row"><button type="button" class="linklike" id="signin">Paloma: sign in to add a trip</button></p>
+    </main>
+
+    <dialog id="login" class="sketch" aria-labelledby="login-title">
+        <form id="login-form">
+            <h2 id="login-title">Sign in</h2>
+            <label for="user">User</label>
+            <input id="user" name="username" autocomplete="username" autocapitalize="none" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <p class="muted small">Same login as MyDrive.</p>
+            <p class="error" id="login-error" role="alert"></p>
+            <div class="dialog-buttons">
+                <button type="submit" class="btn primary">Sign in</button>
+                <button type="button" class="btn" data-close>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="editor" class="sketch" aria-labelledby="editor-title">
+        <form id="editor-form" novalidate>
+            <h2 id="editor-title">Add a trip</h2>
+            <p class="muted small">Visitors see the name, the cities, the countries and the month. Nothing else is asked or saved.</p>
+            <label for="t-title">Trip name</label>
+            <input id="t-title" maxlength="60" placeholder="Belgium" required>
+            <div class="two">
+                <div><label for="t-month">Month</label><select id="t-month"></select></div>
+                <div><label for="t-year">Year</label><input id="t-year" type="number" inputmode="numeric" min="1990" max="2100" required></div>
+            </div>
+            <fieldset>
+                <legend>The route, there and back</legend>
+                <ol id="stops" class="stops"></ol>
+            </fieldset>
+            <p class="error" id="editor-error" role="alert"></p>
+            <div class="dialog-buttons">
+                <button type="submit" class="btn primary" id="editor-save">Save trip</button>
+                <button type="button" class="btn" data-close>Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirm" class="sketch" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Delete this trip?</h2>
+        <p id="confirm-text"></p>
+        <p class="error" id="confirm-error" role="alert"></p>
+        <div class="dialog-buttons">
+            <button type="button" class="btn primary" id="confirm-yes">Delete</button>
+            <button type="button" class="btn" data-close>Keep it</button>
+        </div>
+    </dialog>
+    <footer>
+        <p>Paloma Liz</p>
+        <p class="links">
+            <a href="/">Home</a> |
+            <a rel="noopener" href="https://github.com/palomaspbr" target="_blank">GitHub</a> |
+            <a rel="noopener" href="https://www.linkedin.com/in/paloma-liz-huebner-botana-2a0456252/" target="_blank">LinkedIn</a> |
+            <a rel="noopener" href="https://www.instagram.com/palomita_liz/" target="_blank">Instagram</a>
+        </p>
+        <p class="privacy-note"><a href="/privacidade/#english">Privacy policy</a></p>
+    </footer>
+</div>
+</body>
+</html>

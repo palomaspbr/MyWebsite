@@ -313,6 +313,7 @@ def write_robots():
            'Disallow: /latex/api/\n'
            'Disallow: /mydrive/api/\n'
            'Disallow: /painel/api/\n'
+           'Disallow: /trips/api/\n'
            '\n'
            f'Sitemap: {SITE}/sitemap.xml\n')
     (ROOT / 'robots.txt').write_text(txt, encoding='utf-8', newline='\n')
