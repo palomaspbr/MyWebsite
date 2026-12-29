@@ -36,8 +36,12 @@
         .research > li { margin: 0 0 22px; padding: 14px 20px; }
         .research > li:nth-child(odd) { transform: rotate(-0.4deg); }
         .research > li:nth-child(even) { transform: rotate(0.4deg); border-radius: var(--wobble-2); }
-        .research h2 { margin: 0 0 4px; font-size: 28px; }
+        .research h3 { margin: 0 0 4px; font-size: 28px; }
         .research p { margin: 4px 0; }
+        .steps { margin: 10px 0 6px; padding-left: 26px; }
+        .steps li { margin: 0 0 10px; }
+        .ai { display: inline-block; margin-left: 4px; padding: 0 9px; font-size: 0.86em; background: var(--hi); border: 1.5px solid var(--ink); border-radius: 8px 12px 7px 11px; }
+        .ai.none { background: none; border-style: dashed; }
         .topic { width: 100%; max-width: 560px; margin: 0 auto; display: block; border: 2.5px solid var(--ink); border-radius: var(--wobble-2); }
     </style>
 </head>
@@ -52,42 +56,89 @@
         <img class="topic light-img" src="/static/media/airesearch/card.webp" alt="" width="800" height="600" decoding="async">
         <img class="topic dark-img" src="/static/media/airesearch/card-dark.webp" alt="" width="800" height="600" decoding="async" loading="lazy">
         <p>What happens when I use AI on real projects instead of quick questions? These are the ones I'm working on and learning from.</p>
+        <h2>Who does what</h2>
+        <ul>
+            <li><b>Claude and Claude Code:</b> writing, planning and code.</li>
+            <li><b>Gemini:</b> pictures, and understanding audio, photos and PDFs.</li>
+            <li><b>Muse:</b> finding brands and drafting the first message.</li>
+            <li><b>Antigravity:</b> runs the whole production of the faceless videos and the stock pictures.</li>
+            <li><b>Voice models:</b> Qwen3-TTS and a Microsoft voice speak, and Whisper listens and checks.</li>
+            <li><b>Me:</b> the ideas, the choices and the final OK.</li>
+        </ul>
+        <h2>The projects, step by step</h2>
         <ul class="research">
             <li class="sketch">
-                <h2>Partnership search</h2>
-                <p>Finding brands that fit what I do. AI tools help me research them, compare options and draft a first message. I choose who to write to and send it myself.</p>
+                <h3>Partnership search</h3>
+                <p>Finding brands that fit what I do and getting ready to talk to them.</p>
+                <ol class="steps">
+                    <li><b>Finding brands</b> <span class="ai">Muse</span><br>It researches brands and compares the options, and I pick the ones that make sense for me.</li>
+                    <li><b>Media kit</b> <span class="ai">Claude Code</span><br>It updates my <a href="/mediakit/">media kit</a> with me: the page, the numbers I give it, the English version and the PDF.</li>
+                    <li><b>First message</b> <span class="ai">Muse</span><br>It writes a draft. I change what I want, choose who to write to and send it myself.</li>
+                </ol>
             </li>
             <li class="sketch">
-                <h2>Faceless YouTube</h2>
-                <p>Testing how far a video channel can go without showing my face: ideas, scripts, voice, images and editing, with an AI tool at each step.</p>
+                <h3>Faceless YouTube</h3>
+                <p>A video channel where I never show my face. Google's Antigravity runs the whole production. Claude only writes the scripts, and Gemini only makes the pictures. They share one project folder, and written rules say who can change which file.</p>
+                <ol class="steps">
+                    <li><b>Research and script</b> <span class="ai">Claude Code</span><br>It researches each episode and writes the script, with notes on every line: which picture, which camera move, which emotion and how long to pause.</li>
+                    <li><b>Shot list</b> <span class="ai">Claude Code</span><br>It describes what every picture shows, so Antigravity has clear instructions.</li>
+                    <li><b>Pictures</b> <span class="ai">Gemini (Nano Banana)</span><br>Antigravity sends it the instructions. First it draws a reference sheet for each character. Then it draws the scenes with that sheet attached, so the character looks the same from start to end.</li>
+                    <li><b>English voice</b> <span class="ai">Antigravity + Qwen3-TTS</span><br>Antigravity runs a voice model on my own graphics card. It has one voice sample per emotion, so a sad line doesn't sound like an action scene.</li>
+                    <li><b>Portuguese voice</b> <span class="ai">Antigravity + Microsoft neural voice</span><br>I listened to several Brazilian voices and picked one, and Antigravity makes the lines with it.</li>
+                    <li><b>Checking the voice and subtitles</b> <span class="ai">Antigravity + Whisper</span><br>Whisper listens to every line. If the words don't match the script, the line is recorded again. It also gives the exact time of each word for the subtitles.</li>
+                    <li><b>Music and editing</b> <span class="ai">Antigravity</span><br>It writes and runs scripts that put together the pictures, voice, music and subtitles, and that make a short vertical version too.</li>
+                    <li><b>Final say</b> <span class="ai none">Me</span><br>I pick the voices, thumbnails and titles, and I do the last review.</li>
+                </ol>
             </li>
             <li class="sketch">
-                <h2>My current job</h2>
-                <p>I work in software development, and AI tools are part of my routine: understanding a problem, planning, writing a first version and reviewing it. I check everything before I use it.</p>
-                <p>On a big project that keeps going, I use Claude Code, and the documentation is part of the work:</p>
-                <ul>
-                    <li><b>Small steps.</b> We plan first, then build and test one piece at a time.</li>
-                    <li><b>Written notes.</b> What was done, what was decided and why, and what comes next. A new session reads them and continues from there.</li>
-                    <li><b>The <code>.claude</code> folder.</b> It keeps the project's instructions for Claude: how things are organized, the rules to follow and the tasks I repeat. I update it as the project changes, so I don't have to explain everything again.</li>
-                </ul>
+                <h3>My current job</h3>
+                <p>I work in software development, and AI tools are part of my routine: understanding a problem, planning, writing a first version and reviewing it. I check everything before I use it. On a big project that keeps going, this is how I use Claude Code:</p>
+                <ol class="steps">
+                    <li><b>Small steps</b> <span class="ai">Claude Code</span><br>We plan first, then build and test one piece at a time.</li>
+                    <li><b>Written notes</b> <span class="ai">Claude Code</span><br>It writes down what was done, what was decided and why, and what comes next. A new session reads the notes and continues from there.</li>
+                    <li><b>The <code>.claude</code> folder</b> <span class="ai">Claude Code</span><br>It keeps the project's instructions for Claude: how things are organized, the rules to follow and the tasks I repeat. I update it as the project changes, so I don't have to explain everything again.</li>
+                </ol>
             </li>
             <li class="sketch">
-                <h2>Side income</h2>
-                <p>Trying small extra jobs where AI tools speed up the work, to see which ones are worth the time. It's an experiment, not a promise of results.</p>
+                <h3>Side income</h3>
+                <p>Trying small extra jobs where AI tools speed up the work, to see which ones are worth the time. It's an experiment, not a promise of results. The one I'm testing now is stock pictures:</p>
+                <ol class="steps">
+                    <li><b>Making the pictures</b> <span class="ai">Antigravity + Gemini</span><br>Antigravity runs it and Gemini makes pictures of subjects I know, like an empty parkour gym.</li>
+                    <li><b>Checking them</b> <span class="ai">Antigravity</span><br>Each picture is checked for mistakes, like a metal bar going through a mat. If it fails, it is made again with a note on what to fix.</li>
+                    <li><b>Titles and keywords</b> <span class="ai">Antigravity</span><br>It writes a title and keywords for each picture.</li>
+                </ol>
             </li>
             <li class="sketch">
-                <h2>This website</h2>
-                <p>I build and look after this site together with AI: the pages, the apps, the tests and the accessibility checks.</p>
+                <h3>This website</h3>
+                <p>I say what I want and how it should feel, and Claude Code builds it with me.</p>
+                <ol class="steps">
+                    <li><b>Pages and apps</b> <span class="ai">Claude Code</span><br>It writes the HTML, CSS and JavaScript, and the small server part behind the apps.</li>
+                    <li><b>Drawings</b> <span class="ai">Claude Code</span><br>Most of the notebook-style project cards are drawings made with code, with a light and a dark version.</li>
+                    <li><b>Checking</b> <span class="ai">Claude Code + test tools</span><br>It opens the pages in a real browser, on phone and computer sizes, and runs an accessibility checker.</li>
+                    <li><b>Publishing</b> <span class="ai none">Me</span><br>I look at a preview, ask for changes and say when it can go live.</li>
+                </ol>
                 <p><a class="chip" href="/customprojects/thiswebsite/">See how this website is made</a></p>
             </li>
             <li class="sketch">
-                <h2>AI assistant</h2>
-                <p>Setting up a personal assistant that answers questions, remembers what I need and helps with small everyday tasks. Mine is called Ren and lives on WhatsApp.</p>
+                <h3>AI assistant</h3>
+                <p>A personal assistant that answers questions, looks things up for me and helps with small everyday tasks. Mine is called Ren and lives on WhatsApp.</p>
+                <ol class="steps">
+                    <li><b>Thinking and answering</b> <span class="ai">Claude</span><br>It reads my request, chooses which tool to use, like searching my e-mail, and writes the answer.</li>
+                    <li><b>Audios, photos and PDFs</b> <span class="ai">Gemini</span><br>It turns them into text, and then Claude works with that text.</li>
+                    <li><b>Tasks on my computer</b> <span class="ai">Claude Code</span><br>Ren passes the task to my PC, and Claude Code does it there.</li>
+                    <li><b>Permission</b> <span class="ai none">Me</span><br>Before it sends a message or starts a task on my PC, Ren waits for my OK.</li>
+                </ol>
                 <p><a class="chip" href="/customprojects/ren/">Meet Ren</a></p>
             </li>
             <li class="sketch">
-                <h2>Managing big projects</h2>
-                <p>Keeping a long project on track with AI: splitting it into steps, writing down decisions, and picking up where I stopped without losing anything.</p>
+                <h3>Managing big projects</h3>
+                <p>Keeping a long project on track, like my game <a href="/loaf_tower/">Loaf Tower</a>, which has six modes and gets updates all the time.</p>
+                <ol class="steps">
+                    <li><b>Starting again</b> <span class="ai">Claude Code</span><br>Each session begins by reading a status file, so I don't lose what we did before.</li>
+                    <li><b>Building</b> <span class="ai">Claude Code</span><br>It works on one change at a time. Different projects can have their own sessions at the same time.</li>
+                    <li><b>Testing</b> <span class="ai">Claude Code agents</span><br>Before an update goes live, other agents play the game and only look for problems. They can't change the code.</li>
+                    <li><b>Writing it down</b> <span class="ai">Claude Code</span><br>After each update it records what changed and why, including what I didn't like.</li>
+                </ol>
             </li>
         </ul>
     </main>
