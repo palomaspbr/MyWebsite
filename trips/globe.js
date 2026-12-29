@@ -476,7 +476,7 @@
         function texts(ctx, W, H, u, st, tl, opts) {
             const { seg } = st;
             const trip = seg.trip;
-            const month = trip ? when(trip) : '';
+            const month = trip ? dateAt(seg, st.p) : '';
             let sub = '';
             if (trip) {
                 const i = seg.type === 'leg' ? seg.i : -1;
@@ -519,6 +519,16 @@
         if (!trip.end || trip.end === trip.start) return `${m1} ${d1}`;
         const [m2, d2] = part(trip.end);
         return m1 === m2 && trip.start.slice(0, 4) === trip.end.slice(0, 4) ? `${m1} ${d1}–${d2}` : `${m1} ${d1} – ${m2} ${d2}`;
+    }
+    /** The date while the trip plays: the day of the leg, and the days going by during a stop. */
+    function dateAt(seg, p) {
+        const { trip, i } = seg;
+        if (seg.type === 'intro' || !trip.days?.[i]) return when(trip);
+        const from = Date.parse(trip.days[i]);
+        const next = Date.parse(trip.days[i + 1] || (i === trip.modes.length - 1 && trip.end) || trip.days[i]);
+        const day = seg.type === 'hold' ? from + Math.round((next - from) / 864e5 * clamp(p * 1.25, 0, 1)) * 864e5 : from;
+        const d = new Date(day);
+        return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
     }
     window.TripGlobe = { when, create, buildTimeline, totals, visited, flightKm, sameCity, MONTHS };
 })();

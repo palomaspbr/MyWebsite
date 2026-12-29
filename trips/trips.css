@@ -89,10 +89,12 @@ dialog legend { padding: 0; font-family: var(--brush); font-size: 25px; }
 .error { margin: 10px 0 0; color: var(--red); }
 .error:empty { display: none; }
 .stops { margin: 6px 0 0; }
-.stop-leg { display: flex; align-items: center; gap: 10px; margin: 8px 0 8px 14px; padding-left: 14px; border-left: 3px dashed var(--ink-soft); }
+.stop-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 8px 14px; padding-left: 14px; border-left: 3px dashed var(--ink-soft); }
 .stop-leg label { margin: 0; white-space: nowrap; }
 .stop-leg select { width: auto; flex: 1 1 120px; min-width: 0; }
 .stop-leg .btn { flex: none; font-size: 18px; padding: 6px 12px; }
+.leg-day { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.leg-day input { flex: 1 1 150px; width: auto; min-width: 0; }
 .stop-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: end; }
 .stop-row label { margin-top: 0; }
 .stop-row .btn { min-width: 44px; min-height: 44px; padding: 4px 12px; }

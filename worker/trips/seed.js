@@ -14,8 +14,8 @@ const BRASILIA = { city: 'Brasília', cc: 'BR', lat: -15.78, lon: -47.93 };
 const RIO = { city: 'Rio de Janeiro', cc: 'BR', lat: -22.91, lon: -43.18 };
 
 export const SEED = [
-  { title: 'Belgium', year: 2026, month: 4, start: '2026-04-14', end: '2026-04-24', stops: [SP, LISBON, BRUSSELS, LEUVEN, BRUSSELS, LONDON, SP], modes: ['flight', 'flight', 'train', 'train', 'flight', 'flight'] },
-  { title: 'Canada', year: 2026, month: 8, start: '2026-08-17', end: '2026-08-27', stops: [SP, DALLAS, VANCOUVER, DALLAS, MIAMI, SP], modes: ['flight', 'flight', 'flight', 'flight', 'flight'] },
-  { title: 'Brasília', year: 2026, month: 10, start: '2026-10-08', end: '2026-10-18', stops: [SP, BRASILIA, SP], modes: ['flight', 'flight'] },
-  { title: 'Rio de Janeiro', year: 2026, month: 11, start: '2026-11-18', end: '2026-11-23', stops: [SP, RIO, SP], modes: ['bus', 'car'] },
+  { title: 'Belgium', year: 2026, month: 4, start: '2026-04-14', end: '2026-04-24', stops: [SP, LISBON, BRUSSELS, LEUVEN, BRUSSELS, LONDON, SP], modes: ['flight', 'flight', 'train', 'train', 'flight', 'flight'], days: ['2026-04-14', '2026-04-15', '2026-04-15', '2026-04-23', '2026-04-23', '2026-04-23'] },
+  { title: 'Canada', year: 2026, month: 8, start: '2026-08-17', end: '2026-08-27', stops: [SP, DALLAS, VANCOUVER, DALLAS, MIAMI, SP], modes: ['flight', 'flight', 'flight', 'flight', 'flight'], days: ['2026-08-17', '2026-08-18', '2026-08-26', '2026-08-26', '2026-08-27'] },
+  { title: 'Brasília', year: 2026, month: 10, start: '2026-10-08', end: '2026-10-18', stops: [SP, BRASILIA, SP], modes: ['flight', 'flight'], days: ['2026-10-08', '2026-10-18'] },
+  { title: 'Rio de Janeiro', year: 2026, month: 11, start: '2026-11-18', end: '2026-11-23', stops: [SP, RIO, SP], modes: ['bus', 'car'], days: ['2026-11-18', '2026-11-23'] },
 ];

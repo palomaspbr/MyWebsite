@@ -7,7 +7,7 @@
 
    A trip holds only what the page shows (city, country, month and, optionally, the days): there are no fields for
    flight numbers or places stayed, so they can't be published by accident. Unknown fields are dropped.
-     {title, year, month, stops: [{city, cc, lat, lon, via?, diverted?}], modes: [one per leg]}
+     {title, year, month, stops: [{city, cc, lat, lon, via?, diverted?}], modes: [one per leg], days?: [one per leg]}
      via = only a connection, not a place visited; diverted = the flight had to land there.
 
    Routes (the Worker strips the /trips/api prefix):
@@ -102,7 +102,17 @@ function cleanTrip(b) {
     stops.push(stop);
   }
   if (!Array.isArray(b.modes) || b.modes.length !== stops.length - 1 || !b.modes.every((m) => MODES.includes(m))) return 'bad_modes';
-  return { title, year, month, ...(start ? { start } : {}), ...(end ? { end } : {}), stops, modes: b.modes.slice() };
+  // The day each leg left, optional: one per leg ('' = not filled in), in order and inside the trip.
+  let days = null;
+  if (b.days !== undefined) {
+    if (!Array.isArray(b.days) || b.days.length !== b.modes.length) return 'bad_dates';
+    days = b.days.map(day);
+    if (days.some((x, i) => b.days[i] && !x)) return 'bad_dates';
+    const known = days.filter(Boolean);
+    if (known.length && (!start || known[0] < start || known.some((x, i) => i && x < known[i - 1]) || (end && known[known.length - 1] > end))) return 'bad_dates';
+    if (!known.length) days = null;
+  }
+  return { title, year, month, ...(start ? { start } : {}), ...(end ? { end } : {}), stops, modes: b.modes.slice(), ...(days ? { days } : {}) };
 }
 
 /** 'YYYY-MM-DD' of a real day, or ''. */
@@ -141,6 +151,17 @@ export class TripsStore extends DurableObject {
           this.sql.exec('UPDATE trips SET data = ? WHERE id = ?', JSON.stringify(trip), id);
         }
         this.sql.exec("INSERT INTO meta (k, v) VALUES ('dates-2026', '1')");
+      });
+    }
+    // Once only (2026-12-29): the day of each leg for the same trips, if their route and dates are still the same.
+    if (!this.sql.exec("SELECT v FROM meta WHERE k = 'days-2026'").toArray().length) {
+      ctx.storage.transactionSync(() => {
+        const route = (t) => JSON.stringify([t.start, t.end, t.stops.map((s) => s.city), t.modes]);
+        for (const { id, ...old } of this.list()) {
+          const now = SEED.find((t) => route(t) === route(old));
+          if (now && !old.days) this.sql.exec('UPDATE trips SET data = ? WHERE id = ?', JSON.stringify({ ...old, days: now.days }), id);
+        }
+        this.sql.exec("INSERT INTO meta (k, v) VALUES ('days-2026', '1')");
       });
     }
   }

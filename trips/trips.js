@@ -313,8 +313,8 @@
         $('t-start').value = trip?.start || '';
         $('t-end').value = trip?.end || '';
         const home = trips.length ? { ...trips[trips.length - 1].stops[0] } : null;
-        rows = trip ? trip.stops.map((s, i) => ({ stop: s, text: cityLabel(s), kind: s.diverted ? 'diverted' : s.via ? 'via' : 'visit', mode: i ? trip.modes[i - 1] : 'flight' }))
-            : [home, null, home].map((s) => ({ stop: s, text: s ? cityLabel(s) : '', kind: 'visit', mode: 'flight' }));
+        rows = trip ? trip.stops.map((s, i) => ({ stop: s, text: cityLabel(s), kind: s.diverted ? 'diverted' : s.via ? 'via' : 'visit', mode: i ? trip.modes[i - 1] : 'flight', day: (i && trip.days?.[i - 1]) || '' }))
+            : [home, null, home].map((s) => ({ stop: s, text: s ? cityLabel(s) : '', kind: 'visit', mode: 'flight', day: '' }));
         renderStops();
         $('editor').showModal();
         loadCities().then(() => rows.forEach((r) => { if (!r.stop && r.input.value) r.input.dispatchEvent(new Event('input')); })).catch(() => { $('editor-error').textContent = 'The city list did not load. Check the internet, close this and try again.'; });
@@ -332,10 +332,14 @@
                 plus.setAttribute('aria-label', `Add a stop before stop ${i + 1}`);
                 plus.addEventListener('click', () => {
                     if (rows.length >= 20) { $('editor-error').textContent = 'A trip can have up to 20 stops.'; return; }
-                    rows.splice(i, 0, { stop: null, text: '', kind: 'visit', mode: r.mode });
+                    rows.splice(i, 0, { stop: null, text: '', kind: 'visit', mode: r.mode, day: '' });
                     renderStops(i);
                 });
-                li.append(el('div', { className: 'stop-leg' }, el('label', { htmlFor: `m${n}`, textContent: 'By' }), sel, plus));
+                const legDay = el('input', { id: `y${n}`, type: 'date', value: r.day, min: '1990-01-01', max: '2100-12-31' });
+                legDay.addEventListener('change', () => { r.day = legDay.value; legDay.removeAttribute('aria-invalid'); });
+                r.dayInput = legDay;
+                li.append(el('div', { className: 'stop-leg' }, el('label', { htmlFor: `m${n}`, textContent: 'By' }), sel, plus,
+                    el('div', { className: 'leg-day' }, el('label', { htmlFor: `y${n}`, textContent: 'Day (optional)' }), legDay)));
             }
             const input = el('input', { id: `c${n}`, value: r.text, autocomplete: 'off', placeholder: 'Type a city' });
             const list = el('datalist', { id: `d${n}` });
@@ -378,6 +382,12 @@
         if (end && !start) return bad($('t-start'), 'Add the first day too, or clear the last day.');
         if (end && end < start) return bad($('t-end'), 'The last day is before the first day.');
         if (start && (Number(start.slice(0, 4)) !== y || Number(start.slice(5, 7)) !== Number($('t-month').value))) return bad($('t-start'), 'The first day is in another month. Change it or the month above.');
+        let before = start;
+        for (const r of rows.slice(1).filter((x) => x.day)) {
+            if (!start) return bad($('t-start'), 'Add the first day of the trip too.');
+            if (r.day < before || (end && r.day > end)) return bad(r.dayInput, r.day < before ? 'This day is before the one that comes earlier in the trip.' : 'This day is after the last day of the trip.');
+            before = r.day;
+        }
         for (const r of rows) {
             if (!r.stop && cityIndex) r.stop = pick(r.text);
             if (!r.stop && cityIndex) { // "Paris" typed without picking: take it only if there is a single city with that name
@@ -391,6 +401,7 @@
             title: $('t-title').value, year: y, month: Number($('t-month').value), ...(start ? { start } : {}), ...(end ? { end } : {}),
             stops: rows.map((r) => ({ city: r.stop.city, cc: r.stop.cc, lat: r.stop.lat, lon: r.stop.lon, ...(r.kind !== 'visit' ? { via: true } : {}), ...(r.kind === 'diverted' ? { diverted: true } : {}) })),
             modes: rows.slice(1).map((r) => r.mode),
+            ...(rows.some((r, i) => i && r.day) ? { days: rows.slice(1).map((r) => r.day) } : {}),
         };
         $('editor-save').disabled = true;
         try {
