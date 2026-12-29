@@ -267,7 +267,7 @@
         /** Flag + city card above an arrival. */
         function card(ctx, stop, small, x, y, u, pop) {
             const big = (small ? 20 : 30) * u, sub = (small ? 15 : 18) * u;
-            const line2 = small ? 'connection' : nameOf(stop.cc);
+            const line2 = small ? (stop.diverted ? 'diverted here' : 'connection') : nameOf(stop.cc);
             ctx.font = `${big}px ${BRUSH}`;
             const w1 = ctx.measureText(stop.city).width;
             ctx.font = `${sub}px ${HAND}`;

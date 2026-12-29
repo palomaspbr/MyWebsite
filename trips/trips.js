@@ -7,6 +7,7 @@
     const T = window.TripGlobe;
     const API = '/trips/api/';
     const MODES = { flight: 'Plane', bus: 'Bus', car: 'Car', train: 'Train', boat: 'Boat' };
+    const KINDS = { visit: 'A place I visited', via: 'Only a connection', diverted: 'The flight was diverted here' };
     const canvas = $('globe');
     const ctx = canvas.getContext('2d');
     let trips = [], year = 0, signedIn = false;
@@ -206,7 +207,7 @@
         $('list-msg').textContent = list.length ? '' : 'No trips here yet.';
         $('trips').replaceChildren(...list.map((trip) => {
             const flags = [...new Set(T.visited(trip).map((s) => s.cc))].map((cc) => el('img', { className: 'flag', src: `/trips/flags/${cc.toLowerCase()}.svg`, alt: country(cc), title: country(cc), width: 640, height: 480 }));
-            const route = trip.stops.map((s) => s.city + (s.via ? ' (connection)' : '')).join(' → ');
+            const route = trip.stops.map((s) => s.city + (s.diverted ? ' (diverted)' : s.via ? ' (connection)' : '')).join(' → ');
             const watch = el('button', { type: 'button', className: 'btn', textContent: 'Watch' });
             watch.setAttribute('aria-label', `Watch ${trip.title} on the globe`);
             watch.disabled = !globe;
@@ -305,8 +306,8 @@
         $('t-month').value = trip ? trip.month : now.getMonth() + 1;
         $('t-year').value = trip ? trip.year : now.getFullYear();
         const home = trips.length ? { ...trips[trips.length - 1].stops[0] } : null;
-        rows = trip ? trip.stops.map((s, i) => ({ stop: s, text: cityLabel(s), via: !!s.via, mode: i ? trip.modes[i - 1] : 'flight' }))
-            : [home, null, home].map((s) => ({ stop: s, text: s ? cityLabel(s) : '', via: false, mode: 'flight' }));
+        rows = trip ? trip.stops.map((s, i) => ({ stop: s, text: cityLabel(s), kind: s.diverted ? 'diverted' : s.via ? 'via' : 'visit', mode: i ? trip.modes[i - 1] : 'flight' }))
+            : [home, null, home].map((s) => ({ stop: s, text: s ? cityLabel(s) : '', kind: 'visit', mode: 'flight' }));
         renderStops();
         $('editor').showModal();
         loadCities().then(() => rows.forEach((r) => { if (!r.stop && r.input.value) r.input.dispatchEvent(new Event('input')); })).catch(() => { $('editor-error').textContent = 'The city list did not load. Check the internet, close this and try again.'; });
@@ -324,7 +325,7 @@
                 plus.setAttribute('aria-label', `Add a stop before stop ${i + 1}`);
                 plus.addEventListener('click', () => {
                     if (rows.length >= 20) { $('editor-error').textContent = 'A trip can have up to 20 stops.'; return; }
-                    rows.splice(i, 0, { stop: null, text: '', via: false, mode: r.mode });
+                    rows.splice(i, 0, { stop: null, text: '', kind: 'visit', mode: r.mode });
                     renderStops(i);
                 });
                 li.append(el('div', { className: 'stop-leg' }, el('label', { htmlFor: `m${n}`, textContent: 'By' }), sel, plus));
@@ -346,10 +347,11 @@
                 rm.setAttribute('aria-label', `Remove stop ${i + 1}`);
                 rm.disabled = rows.length <= 2;
                 rm.addEventListener('click', () => { rows.splice(i, 1); renderStops(Math.max(0, i - 1)); });
-                const box = el('input', { type: 'checkbox', checked: r.via });
-                box.addEventListener('change', () => { r.via = box.checked; });
-                row.append(rm, el('label', { className: 'check' }, box, 'Only a connection'));
-            } else r.via = false;
+                const kind = el('select', {}, ...Object.entries(KINDS).map(([v, t]) => el('option', { value: v, textContent: t, selected: v === r.kind })));
+                kind.setAttribute('aria-label', `What stop ${i + 1} was`);
+                kind.addEventListener('change', () => { r.kind = kind.value; });
+                row.append(rm, el('div', { className: 'kind' }, kind));
+            } else r.kind = 'visit';
             li.append(row);
             return li;
         }));
@@ -376,7 +378,7 @@
         }
         const body = {
             title: $('t-title').value, year: y, month: Number($('t-month').value),
-            stops: rows.map((r) => ({ city: r.stop.city, cc: r.stop.cc, lat: r.stop.lat, lon: r.stop.lon, ...(r.via ? { via: true } : {}) })),
+            stops: rows.map((r) => ({ city: r.stop.city, cc: r.stop.cc, lat: r.stop.lat, lon: r.stop.lon, ...(r.kind !== 'visit' ? { via: true } : {}), ...(r.kind === 'diverted' ? { diverted: true } : {}) })),
             modes: rows.slice(1).map((r) => r.mode),
         };
         $('editor-save').disabled = true;

@@ -19,6 +19,7 @@ let r = await call('trips');
 assert.equal(r.status, 200);
 assert.deepEqual(r.data.trips.map((t) => t.title), ['Belgium', 'Canada', 'Brasília', 'Rio de Janeiro']);
 assert.deepEqual(r.data.trips[3].modes, ['bus', 'car']);
+assert.deepEqual(r.data.trips[1].stops.filter((s) => s.diverted).map((s) => s.city), ['Miami']);
 const id = r.data.trips[0].id;
 
 for (const [route, method] of [['trips', 'POST'], ['trips/' + id, 'PUT'], ['trips/' + id, 'DELETE'], ['me', 'GET']]) {

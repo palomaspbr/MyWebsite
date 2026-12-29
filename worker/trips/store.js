@@ -7,8 +7,8 @@
 
    A trip holds only what the page shows (city, country, month): there are no fields for exact dates,
    flight numbers or places stayed, so they can't be published by accident. Unknown fields are dropped.
-     {title, year, month, stops: [{city, cc, lat, lon, via?}], modes: [one per leg]}
-     via = only a connection, not a place visited.
+     {title, year, month, stops: [{city, cc, lat, lon, via?, diverted?}], modes: [one per leg]}
+     via = only a connection, not a place visited; diverted = the flight had to land there.
 
    Routes (the Worker strips the /trips/api prefix):
      GET    /trips            -> {trips}
@@ -95,6 +95,7 @@ function cleanTrip(b) {
     if (!city || !/^[A-Z]{2}$/.test(cc) || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return 'bad_stops';
     const stop = { city, cc, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 };
     if (s.via === true) stop.via = true;
+    if (s.via === true && s.diverted === true) stop.diverted = true;
     stops.push(stop);
   }
   if (!Array.isArray(b.modes) || b.modes.length !== stops.length - 1 || !b.modes.every((m) => MODES.includes(m))) return 'bad_modes';

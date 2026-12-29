@@ -63,6 +63,7 @@ main .comp-stop p:has(> img) { margin: 4px 0; text-align: left; }
 .pin .ribbon { fill: #c0392b; stroke: #2b2520; stroke-width: 2.5; stroke-linejoin: round; }
 .pin.gold .drop { fill: #e9b949; } .pin.silver .drop { fill: #d5d9e0; } .pin.bronze .drop { fill: #dba06a; }
 .pin text { font-size: 30px; fill: #2b2520; }
+.pin text.two { font-size: 22px; }
 .comp-stop { display: flex; gap: 14px; }
 .comp-stop h3 { margin: 0; }
 .comp-stop p { margin: 4px 0; }
@@ -94,8 +95,7 @@ dialog legend { padding: 0; font-family: var(--brush); font-size: 25px; }
 .stop-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: end; }
 .stop-row label { margin-top: 0; }
 .stop-row .btn { min-width: 44px; min-height: 44px; padding: 4px 12px; }
-.stop-row .check { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 32px; margin: 0; font-size: 18px; }
-.check input { width: 22px; height: 22px; accent-color: var(--red); }
+.stop-row .kind { grid-column: 1 / -1; }
 
 @media (max-width: 560px) {
     .counters { gap: 8px; }

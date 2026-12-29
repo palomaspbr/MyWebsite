@@ -23,6 +23,13 @@
 
     const items = [...document.querySelectorAll('.comp-stop')];
     const stops = items.map((li, i) => ({ n: i + 1, at: li.dataset.at && li.dataset.at.split(',').map(Number), medal: li.dataset.medal })).filter((s) => s.at);
+    // Competitions in a row in the same city share one pin ("4+5").
+    const pins = [];
+    stops.forEach((s) => {
+        const tilt = Number(items[s.n - 1].dataset.tilt) || 0; // leans a pin away from its neighbours
+        const same = pins.find((p) => String(p.at) === String(s.at));
+        if (same) { same.label += '+' + s.n; same.medal = same.medal || s.medal; } else pins.push({ at: s.at, label: String(s.n), medal: s.medal, tilt });
+    });
 
     fetch('/trips/data/countries.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((countries) => {
         const land = add('g', { class: 'land' });
@@ -38,14 +45,16 @@
         const pts = stops.map((s) => project(s.at[0], s.at[1]));
         for (let i = 1; i < pts.length; i++) {
             const [a, b] = [pts[i - 1], pts[i]];
+            if (a[0] === b[0] && a[1] === b[1]) continue;
             const up = Math.min(90, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.25);
             add('path', { class: 'season', d: `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - up} ${b[0]} ${b[1]}` });
         }
-        stops.forEach((s, i) => {
-            const g = add('g', { class: 'pin' + (s.medal ? ' has-medal ' + s.medal : ''), transform: `translate(${pts[i][0]} ${pts[i][1]})` });
+        pins.forEach((s) => {
+            const at = project(s.at[0], s.at[1]);
+            const g = add('g', { class: 'pin' + (s.medal ? ' has-medal ' + s.medal : ''), transform: `translate(${at[0]} ${at[1]}) rotate(${s.tilt})` });
             if (s.medal) add('path', { class: 'ribbon', d: 'M-13 -52L-20 -76L-6 -72L0 -54L6 -72L20 -76L13 -52Z' }, g);
             add('path', { class: 'drop', d: 'M0 0C-5 -14 -21 -20 -21 -38C-21 -51 -12 -60 0 -60C12 -60 21 -51 21 -38C21 -20 5 -14 0 0Z' }, g);
-            add('text', { y: -29, 'text-anchor': 'middle' }, g, String(s.n));
+            add('text', { y: 9, 'text-anchor': 'middle', transform: `translate(0 -38) rotate(${-s.tilt})`, class: s.label.length > 1 ? 'two' : '' }, g, s.label);
         });
     });
 })();

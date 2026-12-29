@@ -33,9 +33,9 @@
     <script src="/static/theme.js"></script>
     <style>
         .research { list-style: none; margin: 26px 0; padding: 0; }
-        .research li { margin: 0 0 22px; padding: 14px 20px; }
-        .research li:nth-child(odd) { transform: rotate(-0.4deg); }
-        .research li:nth-child(even) { transform: rotate(0.4deg); border-radius: var(--wobble-2); }
+        .research > li { margin: 0 0 22px; padding: 14px 20px; }
+        .research > li:nth-child(odd) { transform: rotate(-0.4deg); }
+        .research > li:nth-child(even) { transform: rotate(0.4deg); border-radius: var(--wobble-2); }
         .research h2 { margin: 0 0 4px; font-size: 28px; }
         .research p { margin: 4px 0; }
         .topic { width: 100%; max-width: 560px; margin: 0 auto; display: block; border: 2.5px solid var(--ink); border-radius: var(--wobble-2); }
@@ -64,6 +64,12 @@
             <li class="sketch">
                 <h2>My current job</h2>
                 <p>I work in software development, and AI tools are part of my routine: understanding a problem, planning, writing a first version and reviewing it. I check everything before I use it.</p>
+                <p>On a big project that keeps going, I use Claude Code, and the documentation is part of the work:</p>
+                <ul>
+                    <li><b>Small steps.</b> We plan first, then build and test one piece at a time.</li>
+                    <li><b>Written notes.</b> What was done, what was decided and why, and what comes next. A new session reads them and continues from there.</li>
+                    <li><b>The <code>.claude</code> folder.</b> It keeps the project's instructions for Claude: how things are organized, the rules to follow and the tasks I repeat. I update it as the project changes, so I don't have to explain everything again.</li>
+                </ul>
             </li>
             <li class="sketch">
                 <h2>Side income</h2>
@@ -76,7 +82,8 @@
             </li>
             <li class="sketch">
                 <h2>AI assistant</h2>
-                <p>Setting up a personal assistant that answers questions, remembers what I need and helps with small everyday tasks.</p>
+                <p>Setting up a personal assistant that answers questions, remembers what I need and helps with small everyday tasks. Mine is called Ren and lives on WhatsApp.</p>
+                <p><a class="chip" href="/customprojects/ren/">Meet Ren</a></p>
             </li>
             <li class="sketch">
                 <h2>Managing big projects</h2>
