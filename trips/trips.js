@@ -200,7 +200,7 @@
         const km = T.flightKm(trip), ground = [...new Set(trip.modes.filter((m) => m !== 'flight'))].map((m) => MODES[m].toLowerCase());
         const bits = [];
         if (km) bits.push(`about ${Math.round(km).toLocaleString('en-US')} km flown`);
-        if (ground.length) bits.push('by ' + ground.join(' and '));
+        if (ground.length) bits.push((km ? 'the rest by ' : 'by ') + ground.join(' and '));
         return bits.join(', ');
     }
     function renderList(list) {
@@ -224,7 +224,7 @@
                 row.append(edit, del);
             }
             return el('li', { className: 'sketch trip' },
-                el('h3', {}, ...flags, trip.title, el('small', { textContent: `${T.MONTHS[trip.month - 1]} ${trip.year}` })),
+                el('h3', {}, ...flags, trip.title, el('small', { textContent: `${T.when(trip)}${trip.start ? ',' : ''} ${trip.year}` })),
                 el('p', { textContent: route }),
                 el('p', { className: 'muted small', textContent: howText(trip) }),
                 row);
@@ -295,6 +295,11 @@
     const pick = (textValue) => { const k = plain(textValue); return cityIndex.find((c) => c.full === k) || null; };
 
     T.MONTHS.forEach((m, i) => $('t-month').append(el('option', { value: i + 1, textContent: m })));
+    // The first day also sets the month and year.
+    $('t-start').addEventListener('change', () => {
+        const [y, m] = $('t-start').value.split('-').map(Number);
+        if (m) { $('t-year').value = y; $('t-month').value = m; }
+    });
 
     function openEditor(trip) {
         editing = trip || null;
@@ -305,6 +310,8 @@
         $('t-title').removeAttribute('aria-invalid');
         $('t-month').value = trip ? trip.month : now.getMonth() + 1;
         $('t-year').value = trip ? trip.year : now.getFullYear();
+        $('t-start').value = trip?.start || '';
+        $('t-end').value = trip?.end || '';
         const home = trips.length ? { ...trips[trips.length - 1].stops[0] } : null;
         rows = trip ? trip.stops.map((s, i) => ({ stop: s, text: cityLabel(s), kind: s.diverted ? 'diverted' : s.via ? 'via' : 'visit', mode: i ? trip.modes[i - 1] : 'flight' }))
             : [home, null, home].map((s) => ({ stop: s, text: s ? cityLabel(s) : '', kind: 'visit', mode: 'flight' }));
@@ -363,10 +370,14 @@
         const err = $('editor-error');
         err.textContent = '';
         const bad = (input, msg) => { input.setAttribute('aria-invalid', 'true'); err.textContent = msg; input.focus(); };
-        [$('t-title'), $('t-year')].forEach((n) => n.removeAttribute('aria-invalid'));
+        [$('t-title'), $('t-year'), $('t-start'), $('t-end')].forEach((n) => n.removeAttribute('aria-invalid'));
         if (!$('t-title').value.trim()) return bad($('t-title'), 'Give the trip a name.');
         const y = Number($('t-year').value);
         if (!Number.isInteger(y) || y < 1990 || y > 2100) return bad($('t-year'), 'Check the year.');
+        const start = $('t-start').value, end = $('t-end').value;
+        if (end && !start) return bad($('t-start'), 'Add the first day too, or clear the last day.');
+        if (end && end < start) return bad($('t-end'), 'The last day is before the first day.');
+        if (start && (Number(start.slice(0, 4)) !== y || Number(start.slice(5, 7)) !== Number($('t-month').value))) return bad($('t-start'), 'The first day is in another month. Change it or the month above.');
         for (const r of rows) {
             if (!r.stop && cityIndex) r.stop = pick(r.text);
             if (!r.stop && cityIndex) { // "Paris" typed without picking: take it only if there is a single city with that name
@@ -377,7 +388,7 @@
             if (!r.stop) return bad(r.input, r.text ? `Pick "${r.text}" from the list. If it isn't there, use the nearest bigger city.` : 'This stop has no city.');
         }
         const body = {
-            title: $('t-title').value, year: y, month: Number($('t-month').value),
+            title: $('t-title').value, year: y, month: Number($('t-month').value), ...(start ? { start } : {}), ...(end ? { end } : {}),
             stops: rows.map((r) => ({ city: r.stop.city, cc: r.stop.cc, lat: r.stop.lat, lon: r.stop.lon, ...(r.kind !== 'visit' ? { via: true } : {}), ...(r.kind === 'diverted' ? { diverted: true } : {}) })),
             modes: rows.slice(1).map((r) => r.mode),
         };
@@ -395,7 +406,7 @@
     function askDelete(trip) {
         doomed = trip;
         $('confirm-error').textContent = '';
-        $('confirm-text').textContent = `${trip.title}, ${T.MONTHS[trip.month - 1]} ${trip.year}. This can't be undone.`;
+        $('confirm-text').textContent = `${trip.title}, ${T.when(trip)}${trip.start ? ',' : ''} ${trip.year}. This can't be undone.`;
         $('confirm').showModal();
     }
     $('confirm-yes').addEventListener('click', async () => {

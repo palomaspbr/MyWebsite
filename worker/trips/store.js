@@ -5,7 +5,7 @@
    only ever compared here, on the server. Sessions remember a tag of it, so changing the secret logs
    every device out. Same limits as MyDrive against password guessing.
 
-   A trip holds only what the page shows (city, country, month): there are no fields for exact dates,
+   A trip holds only what the page shows (city, country, month and, optionally, the days): there are no fields for
    flight numbers or places stayed, so they can't be published by accident. Unknown fields are dropped.
      {title, year, month, stops: [{city, cc, lat, lon, via?, diverted?}], modes: [one per leg]}
      via = only a connection, not a place visited; diverted = the flight had to land there.
@@ -84,7 +84,10 @@ function cleanTrip(b) {
   if (!b || typeof b !== 'object') return 'bad_request';
   const title = text(b.title, 60);
   if (!title) return 'bad_title';
-  const year = Number(b.year), month = Number(b.month);
+  // The exact days are optional. With a first day, the month and year come from it.
+  const start = day(b.start), end = day(b.end);
+  if ((b.start && !start) || (b.end && !end) || (end && (!start || end < start))) return 'bad_dates';
+  const year = start ? Number(start.slice(0, 4)) : Number(b.year), month = start ? Number(start.slice(5, 7)) : Number(b.month);
   if (!Number.isInteger(year) || year < 1990 || year > 2100) return 'bad_year';
   if (!Number.isInteger(month) || month < 1 || month > 12) return 'bad_month';
   if (!Array.isArray(b.stops) || b.stops.length < 2 || b.stops.length > MAX_STOPS) return 'bad_stops';
@@ -99,7 +102,15 @@ function cleanTrip(b) {
     stops.push(stop);
   }
   if (!Array.isArray(b.modes) || b.modes.length !== stops.length - 1 || !b.modes.every((m) => MODES.includes(m))) return 'bad_modes';
-  return { title, year, month, stops, modes: b.modes.slice() };
+  return { title, year, month, ...(start ? { start } : {}), ...(end ? { end } : {}), stops, modes: b.modes.slice() };
+}
+
+/** 'YYYY-MM-DD' of a real day, or ''. */
+function day(v) {
+  const s = String(v ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+  const d = new Date(s + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : '';
 }
 
 export class TripsStore extends DurableObject {
@@ -117,6 +128,21 @@ export class TripsStore extends DurableObject {
         this.sql.exec("INSERT INTO meta (k, v) VALUES ('seeded', '1')");
       });
     }
+    // Once only (2026-12-29): the first four trips get their dates, and Belgium its train to Leuven.
+    // A trip already edited on the site keeps what Paloma wrote there.
+    if (!this.sql.exec("SELECT v FROM meta WHERE k = 'dates-2026'").toArray().length) {
+      ctx.storage.transactionSync(() => {
+        const cities = (t) => t.stops.map((s) => s.city).join('>');
+        for (const { id, ...old } of this.list()) {
+          const now = SEED.find((t) => t.title === old.title && t.year === old.year && t.month === old.month);
+          if (!now || old.start) continue;
+          const oldRoute = cities(old) === 'S\u00e3o Paulo>Lisbon>Brussels>London>S\u00e3o Paulo';
+          const trip = { ...old, start: now.start, end: now.end, ...(oldRoute ? { stops: now.stops, modes: now.modes } : {}) };
+          this.sql.exec('UPDATE trips SET data = ? WHERE id = ?', JSON.stringify(trip), id);
+        }
+        this.sql.exec("INSERT INTO meta (k, v) VALUES ('dates-2026', '1')");
+      });
+    }
   }
 
   save(id, trip, created) {
@@ -124,7 +150,7 @@ export class TripsStore extends DurableObject {
   }
 
   list() {
-    return this.sql.exec('SELECT id, data FROM trips ORDER BY year, month, created').toArray().map((r) => ({ id: r.id, ...JSON.parse(r.data) }));
+    return this.sql.exec("SELECT id, data FROM trips ORDER BY year, month, COALESCE(json_extract(data, '$.start'), ''), created").toArray().map((r) => ({ id: r.id, ...JSON.parse(r.data) }));
   }
 
   async passwordTag() {

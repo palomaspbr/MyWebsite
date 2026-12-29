@@ -105,12 +105,14 @@
     <dialog id="editor" class="sketch" aria-labelledby="editor-title">
         <form id="editor-form" novalidate>
             <h2 id="editor-title">Add a trip</h2>
-            <p class="muted small">Visitors see the name, the cities, the countries and the month. Nothing else is asked or saved.</p>
+            <p class="muted small">Visitors see the name, the cities, the countries, how you travelled and the month. If you fill in the exact days, they see those too.</p>
             <label for="t-title">Trip name</label>
             <input id="t-title" maxlength="60" placeholder="Belgium" required>
             <div class="two">
                 <div><label for="t-month">Month</label><select id="t-month"></select></div>
                 <div><label for="t-year">Year</label><input id="t-year" type="number" inputmode="numeric" min="1990" max="2100" required></div>
+                <div><label for="t-start">First day (optional)</label><input id="t-start" type="date" min="1990-01-01" max="2100-12-31"></div>
+                <div><label for="t-end">Last day (optional)</label><input id="t-end" type="date" min="1990-01-01" max="2100-12-31"></div>
             </div>
             <fieldset>
                 <legend>The route, there and back</legend>

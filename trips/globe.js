@@ -6,6 +6,7 @@
     'use strict';
     const RAD = Math.PI / 180;
     const EARTH_KM = 6371;
+    const SHORT = 0.02; // legs under about 130 km get a much closer look
     const BRUSH = '"Caveat Brush", "Patrick Hand", cursive';
     const HAND = '"Patrick Hand", "Comic Sans MS", cursive';
     const BLUE = '#2b8cff';
@@ -62,7 +63,9 @@
                 add({ type: 'leg', trip, ti, i, mode, a, b, d: angle(a, b) }, clamp(1.5 + angle(a, b) * 1.3, 1.6, 3.4));
                 const s = trip.stops[i + 1];
                 const place = !s.via && !sameCity(s, trip.stops[0]);
-                add({ type: 'hold', trip, ti, i, place, at: b }, place ? 1.9 : 0.75);
+                const next = trip.stops[i + 2];
+                const nearFar = next && (angle(a, b) < SHORT) !== (angle(b, vec(next)) < SHORT); // time to zoom in or out
+                add({ type: 'hold', trip, ti, i, place, at: b }, place ? 1.9 : nearFar ? 1.7 : 0.75);
             });
         });
         if (withFinal) add({ type: 'final' }, 4.5);
@@ -385,7 +388,7 @@
             const midY = story ? H * 0.5 : H * 0.53;
             const half = Math.min(W, H) / 2;
             const R0 = half * (story ? 0.94 : 0.86);
-            const zoomFor = (d) => clamp(half * 0.72 / (R0 * Math.sin(Math.min(Math.PI / 2, d * 0.62))), 1, 6);
+            const zoomFor = (d) => clamp(half * 0.72 / (R0 * Math.sin(Math.min(Math.PI / 2, d * 0.62))), 1, d < SHORT ? 120 : 6);
             const { seg, p } = st;
             const legs = tl.segs.filter((s) => s.type === 'leg');
             const nextLeg = legs.find((l) => l.start >= seg.start + seg.dur - 1e-6);
@@ -457,7 +460,7 @@
                 const here = project(cam, slerp(seg.a, seg.b, e));
                 const ahead = project(cam, slerp(seg.a, seg.b, Math.min(1, e + 0.01)));
                 const back = project(cam, slerp(seg.a, seg.b, Math.max(0, e - 0.01)));
-                if (here.z > 0) vehicle(ctx, seg.mode, here.x, here.y, Math.atan2(ahead.y - back.y, ahead.x - back.x), u * (story ? 1.25 : 1.1));
+                if (here.z > 0) vehicle(ctx, seg.mode, here.x, here.y - (seg.d < SHORT ? 20 * u : 0), Math.atan2(ahead.y - back.y, ahead.x - back.x), u * (story ? 1.25 : 1.1));
             }
             if (cardAt) {
                 const q = project(cam, vec(cardAt));
@@ -473,7 +476,7 @@
         function texts(ctx, W, H, u, st, tl, opts) {
             const { seg } = st;
             const trip = seg.trip;
-            const month = trip ? MONTHS[trip.month - 1] : '';
+            const month = trip ? when(trip) : '';
             let sub = '';
             if (trip) {
                 const i = seg.type === 'leg' ? seg.i : -1;
@@ -508,5 +511,14 @@
     }
 
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    window.TripGlobe = { create, buildTimeline, totals, visited, flightKm, sameCity, MONTHS };
+    /** "April 14–24", or only "April" when the trip has no exact days. */
+    function when(trip) {
+        const part = (d) => [MONTHS[Number(d.slice(5, 7)) - 1], Number(d.slice(8, 10))];
+        if (!trip.start) return MONTHS[trip.month - 1];
+        const [m1, d1] = part(trip.start);
+        if (!trip.end || trip.end === trip.start) return `${m1} ${d1}`;
+        const [m2, d2] = part(trip.end);
+        return m1 === m2 && trip.start.slice(0, 4) === trip.end.slice(0, 4) ? `${m1} ${d1}–${d2}` : `${m1} ${d1} – ${m2} ${d2}`;
+    }
+    window.TripGlobe = { when, create, buildTimeline, totals, visited, flightKm, sameCity, MONTHS };
 })();

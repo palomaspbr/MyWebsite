@@ -83,7 +83,8 @@ dialog input:not([type="checkbox"]), dialog select {
 dialog input[aria-invalid="true"] { border-color: var(--red); border-style: dashed; }
 dialog fieldset { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
 dialog legend { padding: 0; font-family: var(--brush); font-size: 25px; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 0 14px; }
+.two > div { min-width: 0; }
 .dialog-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .error { margin: 10px 0 0; color: var(--red); }
 .error:empty { display: none; }

@@ -19,6 +19,8 @@ let r = await call('trips');
 assert.equal(r.status, 200);
 assert.deepEqual(r.data.trips.map((t) => t.title), ['Belgium', 'Canada', 'Brasília', 'Rio de Janeiro']);
 assert.deepEqual(r.data.trips[3].modes, ['bus', 'car']);
+assert.deepEqual(r.data.trips[0].stops.map((s) => s.city), ['São Paulo', 'Lisbon', 'Brussels', 'Leuven', 'Brussels', 'London', 'São Paulo']);
+assert.ok(r.data.trips.every((t) => t.start && t.end > t.start));
 assert.deepEqual(r.data.trips[1].stops.filter((s) => s.diverted).map((s) => s.city), ['Miami']);
 const id = r.data.trips[0].id;
 
@@ -40,7 +42,7 @@ cookie = r.set.split(';')[0];
 assert.equal((await call('me')).status, 200);
 assert.equal((await call('trips', 'POST', good, { Origin: 'https://evil.example' })).status, 403, 'other site with the cookie');
 
-// Exact dates, flight numbers and hotels are never stored, even if sent.
+// Flight numbers and hotels are never stored, even if sent.
 r = await call('trips', 'POST', { ...good, title: '<b>Peru</b>', date: '2027-02-03', flight: 'XX123', stops: [{ ...stops[0], hotel: 'Secret' }, stops[1]] });
 assert.equal(r.status, 201);
 assert.deepEqual(Object.keys(r.data.trip).sort(), ['id', 'modes', 'month', 'stops', 'title', 'year']);
@@ -48,7 +50,7 @@ assert.ok(!JSON.stringify((await call('trips')).data).match(/2027-02-03|XX123|Se
 const mine = r.data.trip.id;
 
 for (const [why, bad] of Object.entries({
-  bad_title: { title: ' ' }, bad_month: { month: 13 }, bad_year: { year: 'x' }, bad_modes: { modes: [] },
+  bad_title: { title: ' ' }, bad_month: { month: 13 }, bad_year: { year: 'x' }, bad_modes: { modes: [] }, bad_dates: { start: '2027-02-30' },
   bad_stops: { stops: [stops[0], { ...stops[1], lat: '1' }] },
 })) assert.equal((await call('trips', 'POST', { ...good, ...bad })).data.error, why);
 assert.equal((await call('trips', 'POST', 'not json')).status, 400);
@@ -58,6 +60,12 @@ assert.equal((await call('trips/' + mine, 'PUT', { ...good, month: 5 })).data.tr
 assert.equal((await call('trips/' + mine, 'DELETE')).status, 200);
 assert.equal((await call('trips/' + mine, 'DELETE')).status, 404);
 assert.equal((await call('trips')).data.trips.length, 4);
+
+// Exact days are optional; the month and year follow the first day.
+r = await call('trips', 'POST', { ...good, start: '2028-05-30', end: '2028-06-02' });
+assert.deepEqual([r.data.trip.year, r.data.trip.month, r.data.trip.start, r.data.trip.end], [2028, 5, '2028-05-30', '2028-06-02']);
+assert.equal((await call('trips/' + r.data.trip.id, 'DELETE')).status, 200);
+for (const d of [{ end: '2027-02-05' }, { start: '2027-02-05', end: '2027-02-01' }]) assert.equal((await call('trips', 'POST', { ...good, ...d })).data.error, 'bad_dates');
 
 const old = cookie;
 assert.equal((await call('logout', 'POST')).status, 200);
