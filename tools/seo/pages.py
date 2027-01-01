@@ -54,7 +54,7 @@ PAGES = [
     dict(path='/customprojects/airesearch/', file='customprojects/airesearch/index.html', lang='en_US', slug='airesearch',
          title='AI Research · Paloma Liz',
          desc='What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, '
-              'this website, an assistant and big projects.',
+              'an assistant, a shared task board and small tools.',
          card=dict(kind='notebook', title='AI Research', text='What happens when AI meets real projects',
                    photos=['static/media/airesearch/card.png'])),
     dict(path='/customprojects/ren/', file='customprojects/ren/index.html', lang='en_US', slug='ren',

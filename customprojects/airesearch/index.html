@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- seo -->
     <title>AI Research · Paloma Liz</title>
-    <meta name="description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, this website, an assistant and big projects.">
+    <meta name="description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, an assistant, a shared task board and small tools.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://palomaliz.com.br/customprojects/airesearch/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Paloma Liz">
     <meta property="og:locale" content="en_US">
     <meta property="og:title" content="AI Research · Paloma Liz">
-    <meta property="og:description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, this website, an assistant and big projects.">
+    <meta property="og:description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, an assistant, a shared task board and small tools.">
     <meta property="og:url" content="https://palomaliz.com.br/customprojects/airesearch/">
     <meta property="og:image" content="https://palomaliz.com.br/static/og/airesearch.jpg">
     <meta property="og:image:type" content="image/jpeg">
@@ -21,7 +21,7 @@
     <meta property="og:image:alt" content="AI Research · Paloma Liz · palomaliz.com.br">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AI Research · Paloma Liz">
-    <meta name="twitter:description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, this website, an assistant and big projects.">
+    <meta name="twitter:description" content="What happens when Paloma Liz uses AI on real projects: partnership search, faceless YouTube, work, an assistant, a shared task board and small tools.">
     <meta name="twitter:image" content="https://palomaliz.com.br/static/og/airesearch.jpg">
     <meta name="twitter:image:alt" content="AI Research · Paloma Liz · palomaliz.com.br">
     <script src="/static/visit.js" defer></script>
@@ -43,6 +43,9 @@
         .ai { display: inline-block; margin-left: 4px; padding: 0 9px; font-size: 0.86em; background: var(--hi); border: 1.5px solid var(--ink); border-radius: 8px 12px 7px 11px; }
         .ai.none { background: none; border-style: dashed; }
         .topic { width: 100%; max-width: 560px; margin: 0 auto; display: block; border: 2.5px solid var(--ink); border-radius: var(--wobble-2); }
+        .board { margin: 14px 0 12px; }
+        .board img { display: block; width: 100%; border: 2.5px solid var(--ink); border-radius: var(--wobble-2); }
+        .board figcaption { margin-top: 4px; text-align: center; font-size: 0.9em; }
     </style>
 </head>
 <body>
@@ -132,6 +135,49 @@
                     <li><b>Testing</b> <span class="ai">Claude Code agents</span><br>Before an update goes live, other agents play the game and only look for problems. They can't change the code.</li>
                     <li><b>Writing it down</b> <span class="ai">Claude Code</span><br>After each update it records what changed and why, including what I didn't like.</li>
                 </ol>
+            </li>
+            <li class="sketch">
+                <h3>A board I share with Claude</h3>
+                <p>I'm making a <a href="/customprojects/steamgame/">platformer in Unity</a> with Claude Code. I wanted a simple Trello-style board that we could both use, so we built our own.</p>
+                <figure class="board">
+                    <img src="/static/media/airesearch/board.webp" alt="The board in the browser, with four columns of cards: Ideas, To do, Doing and Done" width="1650" height="560" decoding="async" loading="lazy">
+                    <figcaption>The real board, with example cards (no spoilers!)</figcaption>
+                </figure>
+                <ol class="steps">
+                    <li><b>One text file</b> <span class="ai">Claude Code</span><br>The whole board is a small text file in the game's folder. Each line is a column, a card or a note, so Claude reads and changes it like any other file.</li>
+                    <li><b>Same board, two ways in</b> <span class="ai">Me + Claude Code</span><br>I drag, write and delete cards in the browser, and Claude edits the file. What it changes shows up on my screen in about 2 seconds.</li>
+                    <li><b>Nobody erases anybody</b> <span class="ai">Claude Code</span><br>If we both change the board at the same time, my change is made again on top of the newest version.</li>
+                    <li><b>My decisions</b> <span class="ai none">Me</span><br>Some cards wait for me, like checking the game's sounds, because Claude can't hear them. Ideas stay in their own column, and Claude doesn't build them until I say so.</li>
+                </ol>
+                <p>It runs only on my computer, with no account and no subscription, and its history is saved together with the game.</p>
+            </li>
+        </ul>
+        <h2>Small tools we made along the way</h2>
+        <p>Sometimes the best thing to ask AI for is a tool, not an answer. When a task repeats, Claude Code writes a script once, my computer does the work, and Claude only reads a short summary. It's faster and uses fewer tokens.</p>
+        <ul class="research">
+            <li class="sketch">
+                <h3>Bots that play my games</h3>
+                <p>To find out if <a href="/loaf_tower/">Loaf Tower</a> is too hard, bots play many games in a row. One aims with small mistakes, like a person would. In Cat Blocks there are three: one plays at random, one is tidy and one plans ahead. We change a rule, run them again and compare the scores.</p>
+            </li>
+            <li class="sketch">
+                <h3>Tests that press the buttons</h3>
+                <p>In my platformer, more than 180 automatic tests check the game, and many of them press virtual keys to run, jump, glide and swim. Another script takes pictures of a move, frame by frame, so Claude can see what it looks like.</p>
+            </li>
+            <li class="sketch">
+                <h3>"Is Paloma using it?"</h3>
+                <p>Claude and I work in the same Unity window. Before touching it, Claude runs a tiny script that checks if I'm playing or have unsaved changes. If so, it stops.</p>
+            </li>
+            <li class="sketch">
+                <h3>Videos filmed inside the game</h3>
+                <p>The Loaf Tower reels aren't screen recordings. A script works like a film director: it plays the real game, moves the camera, adds the captions and saves every frame with the game's own sounds.</p>
+            </li>
+            <li class="sketch">
+                <h3>Sounds made of math</h3>
+                <p>The sound effects in my platformer are placeholders that Claude made with code, from noise and simple waves. The game already has sound, and I can swap in real recordings later.</p>
+            </li>
+            <li class="sketch">
+                <h3>A morning routine for my sessions</h3>
+                <p>When I turn on my computer, a script opens a tab for each of my main projects, and each one continues the last conversation. I can also follow them from my phone. A bar at the bottom shows how much of my AI limit I've used and when it resets.</p>
             </li>
         </ul>
     </main>
