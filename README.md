@@ -8,6 +8,8 @@ My personal website, built with plain HTML / CSS and JavaScript (no framework, n
 index.html                     Home page (project cards)
 customprojects/<slug>/index.html  One page per project
 cookie.html                    Easter egg (/cookie)
+shu/                           Riddle page of the game Treasure Island (/shu, opened by a short link in the game).
+                               Keep its text, title, colors and comment as they are: they are the riddle
 404.html                       Not found page
 loaf_tower/                    Loaf Tower, a cat-stacking browser game (/loaf_tower)
 jiujitsu/                      Chacrinha Jiu-Jitsu, leaderboard for casual BJJ rolls (/jiujitsu)
